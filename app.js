@@ -103,6 +103,12 @@
     const copy = el('div', 'card-copy');
     const meta = el('div', 'card-meta');
     meta.append(el('span', 'source', item.source), el('span', 'meta-dot'), el('span', '', item.tag || item.category));
+    const imagePage = validExternalUrl(item.imagePage);
+    if (imagePage) {
+      const imageCredit = externalLink(imagePage, 'image-credit', `查看封面图片托管页面：${item.title}`);
+      imageCredit.textContent = '封面来源';
+      meta.append(el('span', 'meta-dot'), imageCredit);
+    }
     const title = el('h3');
     const titleLink = externalLink(url, '', `打开原链接：${item.title}`);
     titleLink.textContent = item.title;
