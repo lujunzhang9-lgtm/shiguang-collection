@@ -70,6 +70,8 @@
         <label>正文补充 <span>选填，可写多段</span><textarea data-field="body" rows="4" placeholder="可以写下更多想法，换行会保留"></textarea></label>
         <details class="extra-fields"><summary>添加图片、视频和来源信息</summary>
           <label>图片直链 <span>选填</span><input data-field="image" type="url" placeholder="Postimages 的图片直接链接"></label>
+          <label>从电脑选择图片 <span>仅本机预览</span><input class="local-image" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+          <p class="local-image-state">本机图片不会自动上传；正式发布前需要换成公开的图片直链。</p>
           <label>图片托管页面 <span>选填</span><input data-field="imagePage" type="url" placeholder="Postimages 的图片页面链接"></label>
           <label>视频直链 <span>选填，仅视频类型使用</span><input data-field="videoUrl" type="url" placeholder="DeepStorage 的视频分享链接"></label>
           <div class="two-columns"><label>作者 <span>选填</span><input data-field="author" placeholder="原作者"></label><label>来源 <span>选填</span><input data-field="source" placeholder="例如：Unsplash"></label></div>

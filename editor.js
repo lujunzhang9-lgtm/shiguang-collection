@@ -30,7 +30,8 @@
       localStorage.setItem(DRAFTS_KEY, JSON.stringify(drafts));
       localStorage.setItem(CURRENT_KEY, current.issue.id);
       $('#draft-status').textContent = '草稿已保存在本机';
-    } catch { $('#draft-status').textContent = '草稿未能保存到本机'; }
+      return true;
+    } catch { $('#draft-status').textContent = '草稿未能保存到本机'; return false; }
   }
   function refreshPicker() {
     const picker = $('#issue-picker');
@@ -86,14 +87,50 @@
       node.querySelector('.item-number').textContent = String(index + 1).padStart(2, '0');
       node.querySelector('.item-summary').textContent = entry.title || '新内容';
       node.open = index === current.entries.length - 1;
+      const imageStatus = node.querySelector('.local-image-state');
+      const imageInput = node.querySelector('[data-field="image"]');
+      const updateImageStatus = () => {
+        imageStatus.textContent = isLocalImage(entry.image)
+          ? '已添加本机图片，可在当前浏览器预览。正式发布前需要换成公开的图片直链。'
+          : '本机图片不会自动上传；正式发布前需要换成公开的图片直链。';
+        imageInput.placeholder = isLocalImage(entry.image) ? '已添加本机图片；填写直链可替换' : 'Postimages 的图片直接链接';
+      };
       node.querySelectorAll('[data-field]').forEach(input => {
-        input.value = entry[input.dataset.field] || (input.dataset.field === 'category' ? '文章' : '');
+        input.value = input.dataset.field === 'image' && isLocalImage(entry.image) ? '' : (entry[input.dataset.field] || (input.dataset.field === 'category' ? '文章' : ''));
         input.addEventListener('input', () => {
           entry[input.dataset.field] = input.value;
           if (input.dataset.field === 'title') node.querySelector('.item-summary').textContent = input.value || '新内容';
+          if (input.dataset.field === 'image') updateImageStatus();
           saveDraft();
           notice('');
         });
+      });
+      updateImageStatus();
+      node.querySelector('.local-image').addEventListener('change', event => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        if (!['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(file.type) || file.size > 1.5 * 1024 * 1024) {
+          imageStatus.textContent = '请选择不超过 1.5 MB 的 PNG、JPG、WebP 或 GIF 图片。';
+          event.target.value = '';
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (!current.entries.includes(entry) || typeof reader.result !== 'string' || !isLocalImage(reader.result)) return;
+          const previousImage = entry.image;
+          entry.image = reader.result;
+          if (!saveDraft()) {
+            entry.image = previousImage;
+            saveDraft();
+            imageStatus.textContent = '浏览器空间不足，图片未保存。请缩小图片或使用图片直链。';
+          } else {
+            imageInput.value = '';
+            updateImageStatus();
+          }
+        };
+        reader.onerror = () => { imageStatus.textContent = '无法读取图片，请重试。'; };
+        reader.readAsDataURL(file);
+        event.target.value = '';
       });
       node.querySelector('.remove-item').addEventListener('click', () => {
         current.entries.splice(index, 1);
@@ -108,12 +145,15 @@
     try { const parsed = new URL(raw); return (httpsOnly ? parsed.protocol === 'https:' : ['http:', 'https:'].includes(parsed.protocol)) ? parsed : null; }
     catch { return null; }
   }
+  function isLocalImage(raw) {
+    return typeof raw === 'string' && /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/]+=*$/i.test(raw);
+  }
   function sensitiveParam(url) {
     const sensitive = /^(?:.*(?:token|password|secret|api[_-]?key|session|credential|auth).*$|(?:encrypt_)?(?:did|uid|user_id|device_id)|buvid|mid|unique_k|up_id|email|mobile|report_params|timestamp|share_.*|utm_.*|spm.*|fbclid|gclid|igsh.*)$/i;
     for (const key of url.searchParams.keys()) if (sensitive.test(key)) return key;
     return null;
   }
-  function validate(entries = current.entries) {
+  function validate(entries = current.entries, preview = false) {
     if (!current.issue.title.trim()) return '请先填写周刊标题。';
     if (!entries.length) return '请至少添加一条有标题和原链接的内容。';
     for (const [index, entry] of entries.entries()) {
@@ -124,6 +164,10 @@
       for (const [name, httpsOnly] of [['url', false], ['image', true], ['imagePage', false], ['videoUrl', true]]) {
         const value = (entry[name] || '').trim();
         if (!value) continue;
+        if (name === 'image' && isLocalImage(value)) {
+          if (preview) continue;
+          return `第 ${number} 条的图片只保存在本机。请先上传图片并填写公开的图片直链，再发布。`;
+        }
         const parsed = safeHttp(value, httpsOnly);
         if (!parsed) return `第 ${number} 条内容的链接格式有误，请检查。`;
         const param = sensitiveParam(parsed);
@@ -160,7 +204,7 @@
   function readyData(preview = false) {
     const entries = preview ? current.entries.filter(entry => entry.title.trim() && safeHttp(entry.url.trim())) : current.entries;
     const omitted = current.entries.length - entries.length;
-    const error = validate(entries);
+    const error = validate(entries, preview);
     if (error) { notice(error, true); return null; }
     return { data: buildData(entries), omitted };
   }

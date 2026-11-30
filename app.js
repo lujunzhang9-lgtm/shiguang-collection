@@ -42,6 +42,7 @@
     } catch { return null; }
   }
   function validImageUrl(raw) {
+    if (new URLSearchParams(location.search).get('preview') === 'local' && typeof raw === 'string' && /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/]+=*$/i.test(raw)) return raw;
     return typeof raw === 'string' && /^(?:[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|svg)|assets\/|https:\/\/)/.test(raw) ? raw : '';
   }
   function externalLink(url, className, label) {
