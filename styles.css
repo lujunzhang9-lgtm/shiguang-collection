@@ -200,7 +200,7 @@ body, .site-header, .search-box, .end-note { background: #fff; color: #000; }
 }
 
 /* 周刊阅读页：往期、正文、目录与参考图保持一致的三栏比例。 */
-.weekly.wrap { width: 100%; max-width: none; padding-top: 56px; }
+.weekly.wrap { width: calc(100% - clamp(48px, 7vw, 128px)); max-width: none; padding-top: 56px; }
 .weekly-header { padding: 0; border: 0; }
 .weekly-header .weekly-preview-notice {
   position: fixed; z-index: 12; right: 16px; bottom: 16px;
