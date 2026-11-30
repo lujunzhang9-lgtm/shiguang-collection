@@ -62,7 +62,7 @@ body, .site-header, .search-box, .end-note { background: #fff; color: #000; }
 .primary-link { gap: 0; min-height: 46px; padding: 12px 20px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; }
 .primary-link:hover { background: #fff; color: #000; transform: none; text-decoration: underline; text-underline-offset: 4px; }
 .primary-link span { display: none; }
-.explore { padding-top: 54px; border-top: 1px solid #dedede; }
+.explore { padding-top: 54px; border-top: 0; }
 .section-heading h2, .section-subtitle, .search-box, .search-box input,
 .filter, .filter:hover, .filter.is-active, .filter span, .results-count,
 .sample-note, .card-meta, .card-meta .source, .card h3, .description,

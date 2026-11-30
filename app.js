@@ -346,7 +346,6 @@
   function render() {
     const inWeekly = state.view === 'weekly';
     $('#weekly').hidden = !inWeekly;
-    $('#hero').hidden = inWeekly;
     $('#explore').hidden = inWeekly;
     if (inWeekly) renderWeekly();
     document.querySelectorAll('[data-saved-count]').forEach(node => node.textContent = state.items.filter(item => state.saved.has(item.id)).length);
