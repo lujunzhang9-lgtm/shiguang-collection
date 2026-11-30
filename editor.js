@@ -59,10 +59,10 @@
         if (item) entries.push({ ...item, section: section.title || item.category || '其他', body: Array.isArray(item.body) ? item.body.join('\n\n') : (item.body || '') });
       });
     });
-    return { issue: { id: issue.id, title: issue.title || '', label: issue.label || '', date: issue.date || '', description: issue.description || '' }, entries };
+    return { issue: { id: issue.id, title: issue.title || '', label: issue.label || '', date: issue.date || '', description: issue.description || '', coverItemId: issue.coverItemId || '' }, entries };
   }
   function createDraft() {
-    current = { issue: { id: makeId('issue'), title: '', label: '', date: '', description: '' }, entries: [] };
+    current = { issue: { id: makeId('issue'), title: '', label: '', date: '', description: '', coverItemId: '' }, entries: [] };
     addItem();
     fillForm();
     saveDraft();
@@ -78,6 +78,24 @@
     $('#issue-date').value = current.issue.date || '';
     $('#issue-description').value = current.issue.description || '';
     renderEntries();
+    refreshCoverChoices();
+  }
+  function refreshCoverChoices() {
+    const select = $('#issue-cover-choice');
+    select.replaceChildren();
+    const automatic = document.createElement('option');
+    automatic.value = '';
+    automatic.textContent = '自动使用本期第一张配图';
+    select.appendChild(automatic);
+    current.entries.forEach((entry, index) => {
+      if (!entry.image) return;
+      const option = document.createElement('option');
+      option.value = entry.id;
+      option.textContent = `${String(index + 1).padStart(2, '0')} ${entry.title || '未命名内容'}`;
+      select.appendChild(option);
+    });
+    select.value = current.issue.coverItemId || '';
+    if (select.selectedIndex < 0) select.value = '';
   }
   function renderEntries() {
     const list = $('#item-list');
@@ -101,6 +119,7 @@
           entry[input.dataset.field] = input.value;
           if (input.dataset.field === 'title') node.querySelector('.item-summary').textContent = input.value || '新内容';
           if (input.dataset.field === 'image') updateImageStatus();
+          if (['title', 'image'].includes(input.dataset.field)) refreshCoverChoices();
           saveDraft();
           notice('');
         });
@@ -126,6 +145,7 @@
           } else {
             imageInput.value = '';
             updateImageStatus();
+            refreshCoverChoices();
           }
         };
         reader.onerror = () => { imageStatus.textContent = '无法读取图片，请重试。'; };
@@ -135,6 +155,7 @@
       node.querySelector('.remove-item').addEventListener('click', () => {
         current.entries.splice(index, 1);
         renderEntries();
+        refreshCoverChoices();
         saveDraft();
         notice('');
       });
@@ -195,6 +216,7 @@
     });
     const issue = { id: current.issue.id, title: current.issue.title.trim(), label: current.issue.label.trim() || current.issue.title.trim(), description: current.issue.description.trim(), sections };
     if (current.issue.date) issue.date = current.issue.date;
+    if (current.issue.coverItemId && entries.some(entry => entry.id === current.issue.coverItemId && entry.image)) issue.coverItemId = current.issue.coverItemId;
     const oldIndex = copy.issues.findIndex(entry => entry.id === issue.id);
     if (oldIndex >= 0) copy.issues.splice(oldIndex, 1, issue); else copy.issues.unshift(issue);
     const replacements = new Set(items.map(item => item.id));
@@ -217,6 +239,12 @@
       notice('');
     });
   });
+  $('#issue-cover-choice').addEventListener('change', event => {
+    if (!current) return;
+    current.issue.coverItemId = event.target.value;
+    saveDraft();
+    notice('');
+  });
   $('#issue-picker').addEventListener('change', event => {
     const id = event.target.value;
     const issue = published.issues.find(entry => entry.id === id);
@@ -233,7 +261,7 @@
       const imported = JSON.parse(await file.text());
       if (!imported || !imported.issue || typeof imported.issue !== 'object' || !Array.isArray(imported.entries)) throw new Error('草稿格式不正确');
       const id = typeof imported.issue.id === 'string' && imported.issue.id !== 'weekly-example' ? imported.issue.id : makeId('issue');
-      const issue = { id, title: '', label: '', date: '', description: '' };
+      const issue = { id, title: '', label: '', date: '', description: '', coverItemId: '' };
       Object.keys(issue).filter(key => key !== 'id').forEach(key => { if (typeof imported.issue[key] === 'string') issue[key] = imported.issue[key]; });
       const entries = imported.entries.map(entry => {
         const clean = { id: typeof entry.id === 'string' ? entry.id : makeId('item') };
@@ -251,7 +279,11 @@
     const result = readyData(true);
     if (!result) return;
     try {
-      localStorage.setItem(PREVIEW_KEY, JSON.stringify(result.data));
+      const preview = JSON.parse(JSON.stringify(result.data));
+      preview.items.forEach(item => {
+        if (isLocalImage(item.image)) item.image = `draft-image:${item.id}`;
+      });
+      localStorage.setItem(PREVIEW_KEY, JSON.stringify({ version: 2, issueId: current.issue.id, data: preview }));
       const target = `index.html?preview=local#weekly/${encodeURIComponent(current.issue.id)}`;
       window.open(target, '_blank', 'noopener');
       notice(result.omitted ? `已打开本机预览。另有 ${result.omitted} 条内容缺少标题或原链接，暂未展示；发布前请补全。` : '已在新页面打开本机预览；预览还没有发布。');

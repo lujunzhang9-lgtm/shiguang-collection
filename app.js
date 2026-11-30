@@ -196,9 +196,12 @@
     const index = $('#weekly-issues');
     const reading = $('#weekly-reading');
     const toc = $('#weekly-toc');
+    const mobileToc = $('#weekly-mobile-toc-list');
     index.replaceChildren();
     reading.replaceChildren();
     toc.replaceChildren();
+    mobileToc.replaceChildren();
+    $('#weekly-mobile-toc').open = false;
     if (!state.issues.length) {
       reading.appendChild(el('p', 'weekly-loading', state.issuesError ? '周刊暂时无法加载，请稍后刷新页面。' : '第一期周刊还在准备中。'));
       return;
@@ -209,18 +212,40 @@
       const button = el('button', `weekly-issue${entry.id === issue.id ? ' is-active' : ''}`);
       button.type = 'button';
       if (entry.id === issue.id) button.setAttribute('aria-current', 'page');
-      button.appendChild(el('span', '', entry.label || entry.title));
-      if (entry.date) button.appendChild(el('small', '', entry.date));
+      const issueName = entry.id === 'weekly-example' ? (entry.label || entry.title) : `拾光周刊 ${entry.label || entry.title}`;
+      button.appendChild(el('span', '', issueName));
       button.addEventListener('click', () => openWeekly(entry.id));
       index.appendChild(button);
     });
     const items = issueItems(issue);
     const head = el('header', 'issue-head');
-    const label = el('p', 'issue-label', issue.label || '拾光周刊');
+    const firstImage = items.map(item => validImageUrl(item.image)).find(Boolean);
+    const selectedCover = items.find(item => item.id === issue.coverItemId);
+    const coverUrl = validImageUrl(issue.cover) || validImageUrl(selectedCover?.image) || firstImage;
+    if (coverUrl) {
+      const cover = el('div', 'issue-cover');
+      const coverImage = document.createElement('img');
+      coverImage.src = coverUrl;
+      coverImage.alt = `${issue.title}封面`;
+      coverImage.addEventListener('error', () => { cover.hidden = true; });
+      cover.appendChild(coverImage);
+      head.appendChild(cover);
+    }
     const title = el('h2', 'issue-title', issue.title);
     const intro = el('p', 'issue-intro', issue.description || '这一期，收集一些值得再看一次的好内容。');
-    const meta = el('p', 'issue-meta', `${issue.date ? `${issue.date} · ` : ''}共 ${items.length} 条内容`);
-    head.append(label, title, intro, meta);
+    const meta = el('div', 'issue-meta');
+    const metaRight = el('div', 'issue-meta-right');
+    const author = el('span', 'issue-author');
+    const avatar = document.createElement('img');
+    avatar.className = 'issue-avatar';
+    avatar.src = 'favicon.svg';
+    avatar.alt = '';
+    author.append(avatar, document.createTextNode('拾光集'));
+    const label = el('span', 'issue-label', issue.label || '拾光周刊');
+    metaRight.appendChild(label);
+    if (issue.date) metaRight.appendChild(el('time', 'issue-date', issue.date));
+    meta.append(author, metaRight);
+    head.append(title, intro, meta);
     reading.appendChild(head);
     if (!items.length) {
       reading.appendChild(el('p', 'weekly-loading', '这一期的内容还在整理中。'));
@@ -243,22 +268,36 @@
     groups.forEach((entries, category) => {
       const section = el('section', 'issue-section');
       section.appendChild(el('h3', 'issue-section-title', category));
-      toc.appendChild(el('p', 'toc-category', category));
+      const tocGroup = el('div', 'toc-group');
+      tocGroup.appendChild(el('p', 'toc-category', category));
+      toc.appendChild(tocGroup);
+      const mobileGroup = el('div', 'mobile-toc-group');
+      mobileGroup.appendChild(el('p', 'toc-category', category));
+      mobileToc.appendChild(mobileGroup);
       entries.forEach(item => {
         const article = el('article', 'issue-item');
         article.id = `weekly-item-${item.id}`;
         const tocButton = el('button', 'toc-item', item.title);
         tocButton.type = 'button';
-        tocButton.addEventListener('click', () => article.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-        toc.appendChild(tocButton);
+        tocButton.addEventListener('click', () => {
+          toc.querySelectorAll('.toc-group').forEach(group => group.classList.remove('is-active'));
+          tocGroup.classList.add('is-active');
+          article.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        tocGroup.appendChild(tocButton);
+        const mobileButton = el('button', 'mobile-toc-item', item.title);
+        mobileButton.type = 'button';
+        mobileButton.addEventListener('click', () => {
+          $('#weekly-mobile-toc').open = false;
+          article.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        mobileGroup.appendChild(mobileButton);
         const heading = el('h4', 'issue-item-title', item.title);
         const tags = el('p', 'issue-tags', [item.category, item.tag].filter(Boolean).join('  ·  '));
         article.append(heading, tags);
         if (item.description) article.appendChild(el('p', 'issue-text', item.description));
         const paragraphs = Array.isArray(item.body) ? item.body : (typeof item.body === 'string' ? [item.body] : []);
         paragraphs.filter(paragraph => typeof paragraph === 'string').forEach(paragraph => article.appendChild(el('p', 'issue-text', paragraph)));
-        const media = makeWeeklyMedia(item);
-        if (media) article.appendChild(media);
         const actions = el('div', 'issue-actions');
         const origin = externalLink(validExternalUrl(item.url), 'issue-origin', `查看原链接：${item.title}`);
         origin.textContent = '查看原链接';
@@ -273,10 +312,13 @@
         save.addEventListener('click', () => toggleSaved(item));
         actions.append(origin, source, save);
         article.appendChild(actions);
+        const media = makeWeeklyMedia(item);
+        if (media) article.appendChild(media);
         section.appendChild(article);
       });
       reading.appendChild(section);
     });
+    toc.querySelector('.toc-group')?.classList.add('is-active');
   }
   function openWeekly(issueId, itemId) {
     state.view = 'weekly';
@@ -389,6 +431,16 @@
       if (new URLSearchParams(location.search).get('preview') === 'local') {
         try {
           const draft = JSON.parse(localStorage.getItem('shiguang-weekly-preview-v1') || 'null');
+          if (draft?.version === 2 && draft.data && Array.isArray(draft.data.issues) && Array.isArray(draft.data.items)) {
+            const savedDrafts = JSON.parse(localStorage.getItem('shiguang-weekly-drafts-v1') || '{}');
+            const entries = savedDrafts[draft.issueId]?.entries || [];
+            const images = new Map(entries.map(entry => [entry.id, entry.image]));
+            draft.data.items.forEach(item => {
+              if (item.image === `draft-image:${item.id}`) item.image = images.get(item.id) || '';
+            });
+            $('#weekly-preview-notice').hidden = false;
+            return draft.data;
+          }
           if (draft && Array.isArray(draft.issues) && Array.isArray(draft.items)) {
             $('#weekly-preview-notice').hidden = false;
             return draft;

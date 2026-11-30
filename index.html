@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#f8f9f6">
   <title>拾光集 — 收藏值得再看一次的好内容</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css">
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="styles.css?v=weekly-ui-2">
+  <script src="app.js?v=weekly-ui-2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#explore">跳到内容</a>
@@ -50,21 +50,23 @@
 
     <section class="weekly wrap" id="weekly" aria-labelledby="weekly-title" hidden>
       <header class="weekly-header">
-        <p class="weekly-kicker">SHIGUANG WEEKLY</p>
-        <h1 id="weekly-title">拾光周刊</h1>
-        <p>每周整理的好内容，在这里慢慢读。</p>
+        <h1 class="sr-only" id="weekly-title">拾光周刊</h1>
         <p class="weekly-preview-notice" id="weekly-preview-notice" hidden>本机草稿预览，尚未发布。</p>
       </header>
       <div class="weekly-layout" id="weekly-layout">
         <aside class="weekly-index" aria-labelledby="weekly-index-title">
-          <h2 id="weekly-index-title">往期周刊</h2>
+          <h2 id="weekly-index-title">拾光周刊</h2>
           <div class="weekly-issues" id="weekly-issues"></div>
         </aside>
+        <details class="weekly-mobile-toc" id="weekly-mobile-toc">
+          <summary>本期目录</summary>
+          <div id="weekly-mobile-toc-list"></div>
+        </details>
         <div class="weekly-reading" id="weekly-reading" aria-live="polite">
           <p class="weekly-loading">正在打开周刊…</p>
         </div>
         <aside class="weekly-toc" aria-labelledby="weekly-toc-title">
-          <h2 id="weekly-toc-title">本期目录</h2>
+          <h2 class="sr-only" id="weekly-toc-title">本期目录</h2>
           <div id="weekly-toc"></div>
         </aside>
       </div>
