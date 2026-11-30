@@ -221,7 +221,7 @@
       const button = el('button', `weekly-issue${entry.id === issue.id ? ' is-active' : ''}`);
       button.type = 'button';
       if (entry.id === issue.id) button.setAttribute('aria-current', 'page');
-      const issueName = entry.id === 'weekly-example' ? (entry.label || entry.title) : `拾光周刊 ${entry.label || entry.title}`;
+      const issueName = `拾光周刊 ${entry.label || entry.title}`;
       button.appendChild(el('span', '', issueName));
       button.addEventListener('click', () => openWeekly(entry.id));
       index.appendChild(button);
@@ -459,7 +459,7 @@
     })
     .catch(() => { state.issuesError = true; return { issues: [], items: [] }; });
   Promise.all([
-    fetch('content.json').then(response => { if (!response.ok) throw new Error('无法加载内容'); return response.json(); }),
+    fetch('content.json', { cache: 'no-store' }).then(response => { if (!response.ok) throw new Error('无法加载内容'); return response.json(); }),
     weeklyData
   ]).then(([items, weekly]) => {
       if (!Array.isArray(items)) throw new Error('内容格式不正确');
@@ -470,7 +470,7 @@
         seen.add(item.id);
         return true;
       });
-      state.issues = (Array.isArray(weekly.issues) ? weekly.issues : []).filter(issue => issue && typeof issue.id === 'string' && typeof issue.title === 'string');
+      state.issues = (Array.isArray(weekly.issues) ? weekly.issues : []).filter(issue => issue && typeof issue.id === 'string' && issue.id !== 'weekly-example' && typeof issue.title === 'string');
       render();
     })
     .catch(() => {
