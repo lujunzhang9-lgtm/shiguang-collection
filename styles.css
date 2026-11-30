@@ -37,3 +37,82 @@
   .save-button { width: 44px; height: 44px; }
   .search-box input { font-size: 16px; }
 }
+
+/* 黑白简洁视觉：保留内容图片，界面使用白底和黑字。 */
+:root { --ink: #000; --muted: #000; --line: #dedede; --paper: #fff; --lime: #000; --white: #fff; }
+body, .site-header, .search-box, .end-note { background: #fff; color: #000; }
+.wrap { width: min(calc(100% - 96px), 1200px); }
+.site-header { height: 78px; border-bottom: 1px solid #dedede; }
+.header-inner { gap: 80px; }
+.brand { gap: 0; }
+.brand-mark, .brand-name small, .header-note, .hero-image, .side-label,
+.eyebrow, .hero-aside, .ticker, .section-kicker, .title-dot,
+.collection-foot, .end-note, .footer-brand span, .empty-state > span { display: none; }
+.brand-name { color: #000; font-size: 21px; font-weight: 700; letter-spacing: .02em; }
+.main-nav { gap: 38px; }
+.nav-link, .nav-link:hover, .nav-link.is-active { color: #000; }
+.nav-link.is-active { border-bottom-color: #000; }
+.saved-count { background: #fff; color: #000; border: 1px solid #dedede; }
+.hero { display: block; padding: 82px 0 76px; }
+.hero-copy { padding: 0; }
+.hero h1 { margin: 0 0 22px; color: #000; font-size: clamp(42px, 4.4vw, 60px); font-weight: 700; letter-spacing: .02em; line-height: 1.25; }
+.hero h1 span, .hero-copy > p { color: #000; }
+.hero-copy > p { font-size: 16px; line-height: 1.9; }
+.hero-actions { margin-top: 28px; }
+.primary-link { gap: 0; min-height: 46px; padding: 12px 20px; border: 1px solid #000; border-radius: 0; background: #fff; color: #000; }
+.primary-link:hover { background: #fff; color: #000; transform: none; text-decoration: underline; text-underline-offset: 4px; }
+.primary-link span { display: none; }
+.explore { padding-top: 54px; border-top: 1px solid #dedede; }
+.section-heading h2, .section-subtitle, .search-box, .search-box input,
+.filter, .filter:hover, .filter.is-active, .filter span, .results-count,
+.sample-note, .card-meta, .card-meta .source, .card h3, .description,
+.card-bottom, .origin, .empty-state, .empty-state h3, .footer,
+.footer-brand, .footer > div { color: #000; }
+.section-heading h2 { font-size: 30px; }
+.section-subtitle { margin-top: 10px; }
+.search-box { border: 1px solid #cfcfcf; border-radius: 0; }
+.search-box:focus-within { border-color: #000; box-shadow: none; }
+.search-box input::placeholder { color: #555; }
+.search-box kbd { background: #fff; color: #444; }
+.filter-line, .filters { border-bottom-color: #dedede; }
+.filter.is-active:after { background: #000; }
+.sample-note { color: #333; }
+.card-visual { border-radius: 0; background: #fff; }
+.card-cover img { transition: none; }
+.card:hover .card-cover img { transform: none; }
+.category-badge { background: #fff; color: #000; border: 1px solid #dedede; border-radius: 0; }
+.save-button { background: #fff; color: #000; border: 1px solid #dedede; }
+.save-button.is-saved { color: #000; }
+.save-button.is-saved svg path { fill: #000; }
+.meta-dot { background: #000; }
+.card-bottom { border-top-color: #e5e5e5; }
+.graphic-cover { background: #fff !important; color: #000 !important; border: 1px solid #dedede; }
+.graphic-decoration { display: none; }
+.graphic-label { display: none; }
+.graphic-title { color: #000; }
+.play-icon { background: #fff; color: #000; border: 1px solid #000; }
+.empty-button { border: 1px solid #000; border-radius: 0; background: #fff; color: #000; }
+.footer { margin-top: 72px; padding-top: 34px; border-top: 1px solid #dedede; }
+.footer-brand { color: #000; }
+.toast { background: #fff; color: #000; border: 1px solid #000; border-radius: 0; }
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 40px); }
+  .site-header { height: auto; }
+  .header-inner { gap: 0; }
+  .brand-name { font-size: 18px; }
+  .main-nav { gap: 20px; }
+  .hero { padding: 52px 0 46px; }
+  .hero h1 { font-size: 40px; margin-bottom: 18px; }
+  .hero-copy > p { font-size: 15px; }
+  .explore { padding-top: 38px; }
+  .section-heading h2 { font-size: 27px; }
+  .filters { border-bottom: 1px solid #dedede; }
+  .filter-line { border-bottom: 0; }
+  .description, .results-count, .sample-note, .card-bottom, .section-subtitle { color: #000; }
+  .footer { margin-top: 54px; }
+}
+@media (max-width: 430px) {
+  .wrap { width: calc(100% - 32px); }
+  .main-nav { gap: 13px; }
+  .hero h1 { font-size: 37px; }
+}
