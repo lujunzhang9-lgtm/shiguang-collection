@@ -91,6 +91,9 @@ body, .site-header, .search-box, .end-note { background: #fff; color: #000; }
 .graphic-label { display: none; }
 .graphic-title { color: #000; }
 .play-icon { background: #fff; color: #000; border: 1px solid #000; }
+.video-cover { background: #111; }
+.video-cover video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.video-fallback { display: grid; place-items: center; width: 100%; height: 100%; padding: 1rem; color: #fff; text-align: center; }
 .empty-button { border: 1px solid #000; border-radius: 0; background: #fff; color: #000; }
 .footer { margin-top: 72px; padding-top: 34px; border-top: 1px solid #dedede; }
 .footer-brand { color: #000; }

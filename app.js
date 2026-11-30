@@ -54,10 +54,27 @@
     if (!url) return null;
     const card = el('article', 'card');
     const visual = el('div', 'card-visual');
-    const link = externalLink(url, 'card-cover', `打开原链接：${item.title}`);
-    if (item.image && /^(?:[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|svg)|assets\/|https:\/\/)/.test(item.image)) {
+    const imageUrl = typeof item.image === 'string' && /^(?:[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|svg)|assets\/|https:\/\/)/.test(item.image) ? item.image : '';
+    const candidateVideoUrl = item.category === '视频' ? validExternalUrl(item.videoUrl) : null;
+    const videoUrl = candidateVideoUrl && candidateVideoUrl.startsWith('https://') ? candidateVideoUrl : null;
+    const link = videoUrl ? el('div', 'card-cover video-cover') : externalLink(url, 'card-cover', `打开原链接：${item.title}`);
+    if (videoUrl) {
+      const video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'none';
+      video.src = videoUrl;
+      if (imageUrl) video.poster = imageUrl;
+      video.setAttribute('aria-label', `播放视频：${item.title}`);
+      video.addEventListener('error', () => {
+        const fallback = externalLink(url, 'video-fallback', `视频无法播放，打开原链接：${item.title}`);
+        fallback.textContent = '视频暂时无法播放，查看原链接';
+        link.replaceChildren(fallback);
+      });
+      link.appendChild(video);
+    } else if (imageUrl) {
       const img = document.createElement('img');
-      img.src = item.image;
+      img.src = imageUrl;
       img.alt = item.imageAlt || '';
       img.loading = 'lazy';
       img.addEventListener('error', () => { img.remove(); });
@@ -70,7 +87,7 @@
       graphic.append(el('span', 'graphic-label', top), el('span', 'graphic-decoration'), el('span', 'graphic-title', title));
       link.appendChild(graphic);
     }
-    if (item.category === '视频') {
+    if (item.category === '视频' && !videoUrl) {
       const play = el('span', 'play-icon');
       play.setAttribute('aria-hidden', 'true');
       link.appendChild(play);
