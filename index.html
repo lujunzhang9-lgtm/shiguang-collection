@@ -20,6 +20,7 @@
       </a>
       <nav class="main-nav" aria-label="主要导航">
         <button class="nav-link is-active" type="button" data-view="discover">发现</button>
+        <button class="nav-link" type="button" data-view="weekly">周刊</button>
         <button class="nav-link" type="button" data-view="saved">我的收藏 <span class="saved-count" data-saved-count>0</span></button>
       </nav>
       <div class="header-note"><span class="tiny-star">✳</span> 为好内容留一个位置</div>
@@ -27,7 +28,7 @@
   </header>
 
   <main id="top">
-    <section class="hero wrap" aria-labelledby="hero-title">
+    <section class="hero wrap" id="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <div class="eyebrow"><span class="sparkle">✳</span> A LITTLE SPACE FOR GOOD FINDS</div>
         <h1 id="hero-title">把喜欢的，<br><span>留在这里。</span></h1>
@@ -47,6 +48,28 @@
 
     <div class="ticker" aria-hidden="true"><div class="wrap ticker-inner"><span>PHOTOGRAPHY</span><i>✳</i><span>DESIGN</span><i>✳</i><span>FILMS</span><i>✳</i><span>GOOD IDEAS</span><i>✳</i><span>AND EVERYTHING IN BETWEEN</span></div></div>
 
+    <section class="weekly wrap" id="weekly" aria-labelledby="weekly-title" hidden>
+      <header class="weekly-header">
+        <p class="weekly-kicker">SHIGUANG WEEKLY</p>
+        <h1 id="weekly-title">拾光周刊</h1>
+        <p>每周整理的好内容，在这里慢慢读。</p>
+        <p class="weekly-preview-notice" id="weekly-preview-notice" hidden>本机草稿预览，尚未发布。</p>
+      </header>
+      <div class="weekly-layout" id="weekly-layout">
+        <aside class="weekly-index" aria-labelledby="weekly-index-title">
+          <h2 id="weekly-index-title">往期周刊</h2>
+          <div class="weekly-issues" id="weekly-issues"></div>
+        </aside>
+        <div class="weekly-reading" id="weekly-reading" aria-live="polite">
+          <p class="weekly-loading">正在打开周刊…</p>
+        </div>
+        <aside class="weekly-toc" aria-labelledby="weekly-toc-title">
+          <h2 id="weekly-toc-title">本期目录</h2>
+          <div id="weekly-toc"></div>
+        </aside>
+      </div>
+    </section>
+
     <section class="explore wrap" id="explore" aria-labelledby="section-title">
       <div class="section-heading">
         <div><p class="section-kicker">THE COLLECTION <span>✳</span></p><h2 id="section-title">发现好内容<span class="title-dot">.</span></h2><p class="section-subtitle" id="section-subtitle">一些值得被发现、也值得被收藏的好东西。</p></div>
@@ -62,7 +85,8 @@
         </div>
         <p class="results-count" id="results-count" role="status" aria-live="polite"></p>
       </div>
-      <p class="sample-note">这里先放了几条示例内容，之后可以换成你的发现。</p>
+      <div class="topic-line" id="topic-line" hidden><span>按周刊栏目</span><div class="topic-filters" id="topic-filters" role="group" aria-label="按周刊栏目筛选"></div></div>
+      <p class="sample-note">这里收录每期周刊中的内容，也保留了一些示例。</p>
       <div class="cards" id="cards" aria-live="polite"><div class="loading">正在打开收藏馆…</div></div>
       <div class="empty-state" id="empty-state" hidden><span aria-hidden="true">✳</span><h3 id="empty-title"></h3><p id="empty-text"></p><button class="empty-button" type="button" id="empty-button">看看全部内容</button></div>
       <div class="collection-foot"><span>THAT'S A GOOD LITTLE COLLECTION.</span><span>慢慢看，总会遇见喜欢的。<b>✳</b></span></div>

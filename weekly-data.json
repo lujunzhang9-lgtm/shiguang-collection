@@ -1,0 +1,16 @@
+{
+  "issues": [
+    {
+      "id": "weekly-example",
+      "title": "拾光周刊 · 示例期",
+      "label": "示例周刊",
+      "description": "这里用网站已有的示例内容，演示一份周刊的阅读方式。以后可以替换成你每周整理的发现。",
+      "sections": [
+        { "title": "摄影", "itemIds": ["light-and-space"] },
+        { "title": "设计文章", "itemIds": ["visual-hierarchy"] },
+        { "title": "视频", "itemIds": ["cloud-video-example"] }
+      ]
+    }
+  ],
+  "items": []
+}

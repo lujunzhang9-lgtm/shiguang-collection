@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>编辑周刊 — 拾光集</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="editor.css">
+  <script src="editor.js" defer></script>
+</head>
+<body>
+  <header class="editor-bar">
+    <div class="editor-bar-inner"><a href="./">拾光集</a><span>周刊编辑</span><a class="back-link" href="./#weekly">查看网站</a></div>
+  </header>
+  <main class="editor-wrap">
+    <div class="editor-intro">
+      <p class="eyebrow">SHIGUANG WEEKLY</p>
+      <h1>编辑你的周刊</h1>
+      <p>把每条内容填进所属栏目，网站会按期展示，也会按照内容类型分别归类。</p>
+      <p class="draft-note">草稿只保存在当前浏览器。发布需要你登录 GitHub；请不要填写密码、验证码和密钥。</p>
+    </div>
+
+    <div class="editor-layout">
+      <aside class="editor-sidebar">
+        <label for="issue-picker">选择周刊</label>
+        <select id="issue-picker"></select>
+        <button class="secondary full" id="new-issue" type="button">新建一期</button>
+        <label class="import-label" for="draft-import">导入周刊草稿<input id="draft-import" type="file" accept="application/json,.json"></label>
+        <p>如果你在飞书写好，可以让 Codex 整理成草稿文件，再导入这里检查。</p>
+        <p>可以先填写、预览，确认后再发布。清理浏览器数据可能会删除本机草稿。</p>
+      </aside>
+      <div class="editor-main">
+        <div id="load-error" class="message" role="alert" hidden></div>
+        <form id="issue-form" novalidate>
+          <section class="panel">
+            <div class="panel-heading"><div><p class="step">01 / 周刊信息</p><h2>这一期的介绍</h2></div><span id="draft-status" role="status">正在加载…</span></div>
+            <label>周刊标题 <span>必填</span><input id="issue-title" autocomplete="off" placeholder="例如：拾光周刊 · 第 1 期" maxlength="120"></label>
+            <div class="two-columns">
+              <label>期数简称 <span>显示在往期列表</span><input id="issue-label" placeholder="例如：第 1 期" maxlength="60"></label>
+              <label>发布日期 <span>选填</span><input id="issue-date" type="date"></label>
+            </div>
+            <label>本期介绍 <span>选填</span><textarea id="issue-description" rows="3" placeholder="简单介绍这一期分享了什么"></textarea></label>
+          </section>
+
+          <section class="panel">
+            <div class="panel-heading"><div><p class="step">02 / 周刊内容</p><h2>添加每一条发现</h2><p>栏目决定它在周刊中的位置；内容类型决定它出现在网站的哪个分类里。</p></div></div>
+            <div class="item-list" id="item-list"></div>
+            <button class="secondary add-button" id="add-item" type="button">＋ 添加一条内容</button>
+          </section>
+
+          <section class="panel publish-panel">
+            <div class="panel-heading"><div><p class="step">03 / 预览与发布</p><h2>准备好了就发布</h2><p>先预览，再下载一个发布文件；最后到 GitHub 上传这个文件。</p></div></div>
+            <p id="form-message" class="message" role="status" hidden></p>
+            <div class="actions"><button class="secondary" id="preview-issue" type="button">预览这期周刊</button><button class="primary" id="download-issue" type="button">下载发布文件</button></div>
+            <div class="publish-help"><strong>最后一步：发布到网站</strong><ol><li>点击“下载发布文件”，得到 <code>weekly-data.json</code>。</li><li>检查文件名：如果浏览器加了 <code>(1)</code> 等字样，请先改回 <code>weekly-data.json</code>。</li><li>打开 GitHub 发布页，把这个文件拖进去。</li><li>点击页面上的“提交更改”，等待网站更新。</li></ol><a id="github-upload" class="github-link" href="https://github.com/" target="_blank" rel="noopener noreferrer">打开 GitHub 发布页</a><p>也可以把下载的文件发给 Codex，由它协助发布。发布后的内容任何人都能看到，请先检查链接和图片。</p></div>
+          </section>
+        </form>
+      </div>
+    </div>
+  </main>
+  <template id="item-template">
+    <details class="editor-item" open>
+      <summary><span class="item-number"></span><strong class="item-summary">新内容</strong><span class="summary-hint">展开 / 收起</span></summary>
+      <div class="item-fields">
+        <div class="two-columns"><label>所属栏目 <span>周刊中的小标题</span><input data-field="section" placeholder="例如：设计文章、摄影"></label><label>内容类型 <span>网站分类</span><select data-field="category"><option>摄影</option><option>文章</option><option>视频</option><option>其他</option></select></label></div>
+        <label>内容标题 <span>必填</span><input data-field="title" placeholder="给这条内容起一个标题"></label>
+        <label>作品原链接 <span>必填</span><input data-field="url" type="url" placeholder="https://…"></label>
+        <label>一句介绍 <span>选填</span><textarea data-field="description" rows="2" placeholder="为什么想分享它？"></textarea></label>
+        <label>正文补充 <span>选填，可写多段</span><textarea data-field="body" rows="4" placeholder="可以写下更多想法，换行会保留"></textarea></label>
+        <details class="extra-fields"><summary>添加图片、视频和来源信息</summary>
+          <label>图片直链 <span>选填</span><input data-field="image" type="url" placeholder="Postimages 的图片直接链接"></label>
+          <label>图片托管页面 <span>选填</span><input data-field="imagePage" type="url" placeholder="Postimages 的图片页面链接"></label>
+          <label>视频直链 <span>选填，仅视频类型使用</span><input data-field="videoUrl" type="url" placeholder="DeepStorage 的视频分享链接"></label>
+          <div class="two-columns"><label>作者 <span>选填</span><input data-field="author" placeholder="原作者"></label><label>来源 <span>选填</span><input data-field="source" placeholder="例如：Unsplash"></label></div>
+          <label>标签 <span>选填</span><input data-field="tag" placeholder="例如：建筑摄影"></label>
+          <p><a href="https://postimages.org/" target="_blank" rel="noopener noreferrer">打开 Postimages 上传图片</a> · <a href="https://deepstorage.dev/" target="_blank" rel="noopener noreferrer">打开 DeepStorage 上传视频</a></p>
+        </details>
+        <button class="remove-item" type="button">移除这条内容</button>
+      </div>
+    </details>
+  </template>
+</body>
+</html>

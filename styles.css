@@ -120,3 +120,81 @@ body, .site-header, .search-box, .end-note { background: #fff; color: #000; }
   .main-nav { gap: 13px; }
   .hero h1 { font-size: 37px; }
 }
+
+/* 周刊阅读：往期列表、正文与目录共用同一组内容。 */
+.weekly { padding-top: 58px; }
+.weekly-header { padding-bottom: 34px; border-bottom: 1px solid #dedede; }
+.weekly-kicker { margin: 0 0 14px; font-size: 12px; font-weight: 700; letter-spacing: .13em; }
+.weekly-header h1 { margin: 0; font-size: clamp(32px, 4vw, 44px); line-height: 1.25; }
+.weekly-header > p:not(.weekly-kicker) { margin: 13px 0 0; line-height: 1.7; font-size: 16px; }
+.weekly-preview-notice { display: inline-block; padding: 8px 12px; border: 1px solid #000; font-weight: 700; }
+.weekly-layout { display: grid; grid-template-columns: 180px minmax(0, 1fr) 190px; gap: 36px; align-items: start; padding-top: 42px; }
+.weekly-index, .weekly-toc { position: sticky; top: 24px; min-width: 0; }
+.weekly-index h2, .weekly-toc h2 { margin: 0 0 16px; font-size: 14px; line-height: 1.4; }
+.weekly-issues { display: grid; gap: 4px; }
+.weekly-issue { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; width: 100%; padding: 12px; border: 1px solid transparent; background: #fff; text-align: left; line-height: 1.5; cursor: pointer; }
+.weekly-issue:hover { background: #f5f5f5; }
+.weekly-issue.is-active { border-color: #000; font-weight: 700; }
+.weekly-issue small { color: #555; font-size: 12px; font-weight: 400; }
+.weekly-reading { min-width: 0; }
+.issue-head { padding-bottom: 32px; border-bottom: 1px solid #000; }
+.issue-label { margin: 0 0 12px; font-size: 13px; font-weight: 700; }
+.issue-title { margin: 0; font-size: clamp(28px, 3.2vw, 38px); line-height: 1.3; overflow-wrap: anywhere; }
+.issue-intro { margin: 18px 0 0; font-size: 16px; line-height: 1.9; }
+.issue-meta { margin: 18px 0 0; color: #555; font-size: 13px; }
+.issue-section { margin-top: 40px; }
+.issue-section-title { margin: 0; padding-bottom: 14px; border-bottom: 1px solid #dedede; font-size: 22px; }
+.issue-item { padding: 30px 0 40px; border-bottom: 1px solid #dedede; scroll-margin-top: 24px; }
+.issue-item-title { margin: 0; font-size: 23px; line-height: 1.45; overflow-wrap: anywhere; }
+.issue-tags { margin: 13px 0 0; color: #555; font-size: 13px; line-height: 1.6; }
+.issue-text { margin: 18px 0 0; font-size: 16px; line-height: 1.9; overflow-wrap: anywhere; }
+.weekly-media { margin: 24px 0 0; }
+.weekly-media img, .weekly-media video { display: block; width: 100%; max-height: 680px; object-fit: contain; background: #f4f4f4; }
+.weekly-media video { aspect-ratio: 16 / 9; background: #111; }
+.weekly-media figcaption { margin-top: 8px; font-size: 13px; color: #555; }
+.weekly-video-error { display: block; padding: 24px; border: 1px solid #dedede; text-decoration: underline; }
+.issue-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin-top: 23px; }
+.issue-origin { min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; font-weight: 700; }
+.issue-source { flex: 1; min-width: 120px; color: #555; font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+.issue-save { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 0 14px; border: 1px solid #000; background: #fff; cursor: pointer; }
+.issue-save.is-saved { background: #000; color: #fff; }
+.issue-save-icon, .issue-save-icon svg { display: block; width: 18px; height: 18px; }
+.issue-save.is-saved svg path { fill: currentColor; }
+.toc-category { margin: 18px 0 6px; font-size: 13px; font-weight: 700; }
+.toc-item { display: block; width: 100%; padding: 7px 0; border: 0; background: none; text-align: left; color: #555; font-size: 13px; line-height: 1.5; cursor: pointer; }
+.toc-item:hover { color: #000; text-decoration: underline; }
+.weekly-loading { margin: 0; padding: 25px 0; font-size: 16px; line-height: 1.8; }
+.item-issues { margin-top: 11px; font-size: 13px; line-height: 1.5; color: #555; }
+.item-issue-link { padding: 0; border: 0; background: none; color: #000; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.topic-line { display: flex; align-items: flex-start; gap: 12px; margin-top: 18px; font-size: 13px; }
+.topic-line > span { padding-top: 8px; color: #555; white-space: nowrap; }
+.topic-filters { display: flex; flex-wrap: wrap; gap: 7px; }
+.topic-filter { min-height: 34px; padding: 6px 10px; border: 1px solid #dedede; background: #fff; font-size: 13px; cursor: pointer; }
+.topic-filter.is-active { color: #fff; background: #000; border-color: #000; }
+.issue-text { white-space: pre-wrap; }
+@media (max-width: 1050px) {
+  .weekly-layout { grid-template-columns: 160px minmax(0, 1fr); }
+  .weekly-toc { display: none; }
+}
+@media (max-width: 760px) {
+  .weekly { padding-top: 34px; }
+  .weekly-header { padding-bottom: 24px; }
+  .weekly-layout { display: block; padding-top: 25px; }
+  .weekly-index { position: static; margin-bottom: 32px; }
+  .weekly-index h2 { margin-bottom: 10px; }
+  .weekly-issues { display: flex; overflow-x: auto; gap: 8px; padding-bottom: 3px; }
+  .weekly-issue { width: auto; min-height: 44px; min-width: max-content; justify-content: center; padding: 8px 12px; border-color: #dedede; }
+  .issue-head { padding-bottom: 25px; }
+  .issue-section { margin-top: 32px; }
+  .issue-item { padding: 24px 0 30px; }
+  .issue-item-title { font-size: 20px; }
+  .issue-text { font-size: 16px; }
+  .issue-actions { gap: 8px 14px; }
+  .issue-source { flex-basis: 100%; }
+  .issue-save { margin-left: auto; }
+}
+@media (max-width: 430px) {
+  .main-nav { gap: 10px; }
+  .nav-link { font-size: 13px; }
+  .saved-count { margin-left: 2px; }
+}

@@ -10,7 +10,7 @@
     stories: ['THOUGHTS ON UX', 'STORIES\nTHAT STAY'],
     coco: ['A FILM BY NOWNESS', 'IN A\nMOMENT']
   };
-  const state = { items: [], category: '全部', view: 'discover', query: '', saved: readSaved() };
+  const state = { items: [], issues: [], issuesError: false, issueId: null, category: '全部', topic: '全部', view: 'discover', query: '', saved: readSaved() };
   const $ = selector => document.querySelector(selector);
   const cards = $('#cards');
   const search = $('#search');
@@ -41,6 +41,9 @@
       return ['https:', 'http:'].includes(url.protocol) ? url.href : null;
     } catch { return null; }
   }
+  function validImageUrl(raw) {
+    return typeof raw === 'string' && /^(?:[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|svg)|assets\/|https:\/\/)/.test(raw) ? raw : '';
+  }
   function externalLink(url, className, label) {
     const a = el('a', className);
     a.href = url;
@@ -54,7 +57,7 @@
     if (!url) return null;
     const card = el('article', 'card');
     const visual = el('div', 'card-visual');
-    const imageUrl = typeof item.image === 'string' && /^(?:[a-zA-Z0-9_-]+\.(?:jpe?g|png|webp|svg)|assets\/|https:\/\/)/.test(item.image) ? item.image : '';
+    const imageUrl = validImageUrl(item.image);
     const candidateVideoUrl = item.category === '视频' ? validExternalUrl(item.videoUrl) : null;
     const videoUrl = candidateVideoUrl && candidateVideoUrl.startsWith('https://') ? candidateVideoUrl : null;
     const link = videoUrl ? el('div', 'card-cover video-cover') : externalLink(url, 'card-cover', `打开原链接：${item.title}`);
@@ -114,14 +117,178 @@
     titleLink.textContent = item.title;
     title.appendChild(titleLink);
     const desc = el('p', 'description', item.description);
+    const itemIssues = state.issues.filter(issue => issueItemIds(issue).includes(item.id));
+    if (itemIssues.length) {
+      const collected = el('div', 'item-issues');
+      collected.appendChild(el('span', '', '收录于 '));
+      itemIssues.forEach((issue, index) => {
+        if (index) collected.appendChild(document.createTextNode('、'));
+        const issueButton = el('button', 'item-issue-link', issue.label || issue.title);
+        issueButton.type = 'button';
+        issueButton.addEventListener('click', () => openWeekly(issue.id, item.id));
+        collected.appendChild(issueButton);
+      });
+      copy.appendChild(collected);
+    }
     const bottom = el('div', 'card-bottom');
     const author = el('span', '', item.author);
     const origin = externalLink(url, 'origin', `打开原链接：${item.title}`);
     origin.textContent = '查看原链接';
     bottom.append(author, origin);
-    copy.append(meta, title, desc, bottom);
+    copy.prepend(meta, title, desc);
+    copy.appendChild(bottom);
     card.append(visual, copy);
     return card;
+  }
+  function issueItemIds(issue) {
+    if (Array.isArray(issue.sections)) return issue.sections.flatMap(section => Array.isArray(section.itemIds) ? section.itemIds : []);
+    return Array.isArray(issue.itemIds) ? issue.itemIds : [];
+  }
+  function itemTopics(item) {
+    return [...new Set(state.issues.flatMap(issue => (Array.isArray(issue.sections) ? issue.sections : [])
+      .filter(section => Array.isArray(section.itemIds) && section.itemIds.includes(item.id))
+      .map(section => section.title).filter(title => typeof title === 'string' && title)))];
+  }
+  function issueItems(issue) {
+    const byId = new Map(state.items.map(item => [item.id, item]));
+    return [...new Set(issueItemIds(issue))].map(id => byId.get(id)).filter(Boolean);
+  }
+  function makeWeeklyMedia(item) {
+    const imageUrl = validImageUrl(item.image);
+    const candidate = item.category === '视频' ? validExternalUrl(item.videoUrl) : null;
+    const videoUrl = candidate && candidate.startsWith('https://') ? candidate : null;
+    if (!imageUrl && !videoUrl) return null;
+    const figure = el('figure', 'weekly-media');
+    if (videoUrl) {
+      const video = document.createElement('video');
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'none';
+      video.src = videoUrl;
+      if (imageUrl) video.poster = imageUrl;
+      video.setAttribute('aria-label', `播放视频：${item.title}`);
+      video.addEventListener('error', () => {
+        const fallback = externalLink(validExternalUrl(item.url), 'weekly-video-error');
+        fallback.textContent = '视频暂时无法播放，查看原链接';
+        video.replaceWith(fallback);
+      });
+      figure.appendChild(video);
+    } else {
+      const image = document.createElement('img');
+      image.src = imageUrl;
+      image.alt = item.imageAlt || '';
+      image.loading = 'lazy';
+      image.addEventListener('error', () => { figure.hidden = true; });
+      figure.appendChild(image);
+    }
+    const imagePage = validExternalUrl(item.imagePage);
+    if (imagePage) {
+      const caption = el('figcaption');
+      const link = externalLink(imagePage, 'image-credit', `查看封面图片托管页面：${item.title}`);
+      link.textContent = '封面来源';
+      caption.appendChild(link);
+      figure.appendChild(caption);
+    }
+    return figure;
+  }
+  function renderWeekly() {
+    const index = $('#weekly-issues');
+    const reading = $('#weekly-reading');
+    const toc = $('#weekly-toc');
+    index.replaceChildren();
+    reading.replaceChildren();
+    toc.replaceChildren();
+    if (!state.issues.length) {
+      reading.appendChild(el('p', 'weekly-loading', state.issuesError ? '周刊暂时无法加载，请稍后刷新页面。' : '第一期周刊还在准备中。'));
+      return;
+    }
+    const issue = state.issues.find(entry => entry.id === state.issueId) || state.issues[0];
+    state.issueId = issue.id;
+    state.issues.forEach(entry => {
+      const button = el('button', `weekly-issue${entry.id === issue.id ? ' is-active' : ''}`);
+      button.type = 'button';
+      if (entry.id === issue.id) button.setAttribute('aria-current', 'page');
+      button.appendChild(el('span', '', entry.label || entry.title));
+      if (entry.date) button.appendChild(el('small', '', entry.date));
+      button.addEventListener('click', () => openWeekly(entry.id));
+      index.appendChild(button);
+    });
+    const items = issueItems(issue);
+    const head = el('header', 'issue-head');
+    const label = el('p', 'issue-label', issue.label || '拾光周刊');
+    const title = el('h2', 'issue-title', issue.title);
+    const intro = el('p', 'issue-intro', issue.description || '这一期，收集一些值得再看一次的好内容。');
+    const meta = el('p', 'issue-meta', `${issue.date ? `${issue.date} · ` : ''}共 ${items.length} 条内容`);
+    head.append(label, title, intro, meta);
+    reading.appendChild(head);
+    if (!items.length) {
+      reading.appendChild(el('p', 'weekly-loading', '这一期的内容还在整理中。'));
+      return;
+    }
+    const groups = new Map();
+    if (Array.isArray(issue.sections)) {
+      const byId = new Map(items.map(item => [item.id, item]));
+      issue.sections.forEach(section => {
+        const entries = (Array.isArray(section.itemIds) ? section.itemIds : []).map(id => byId.get(id)).filter(Boolean);
+        if (entries.length) groups.set(section.title || '其他', [...(groups.get(section.title || '其他') || []), ...entries]);
+      });
+    } else {
+      items.forEach(item => {
+        const category = item.category || '其他';
+        if (!groups.has(category)) groups.set(category, []);
+        groups.get(category).push(item);
+      });
+    }
+    groups.forEach((entries, category) => {
+      const section = el('section', 'issue-section');
+      section.appendChild(el('h3', 'issue-section-title', category));
+      toc.appendChild(el('p', 'toc-category', category));
+      entries.forEach(item => {
+        const article = el('article', 'issue-item');
+        article.id = `weekly-item-${item.id}`;
+        const tocButton = el('button', 'toc-item', item.title);
+        tocButton.type = 'button';
+        tocButton.addEventListener('click', () => article.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        toc.appendChild(tocButton);
+        const heading = el('h4', 'issue-item-title', item.title);
+        const tags = el('p', 'issue-tags', [item.category, item.tag].filter(Boolean).join('  ·  '));
+        article.append(heading, tags);
+        if (item.description) article.appendChild(el('p', 'issue-text', item.description));
+        const paragraphs = Array.isArray(item.body) ? item.body : (typeof item.body === 'string' ? [item.body] : []);
+        paragraphs.filter(paragraph => typeof paragraph === 'string').forEach(paragraph => article.appendChild(el('p', 'issue-text', paragraph)));
+        const media = makeWeeklyMedia(item);
+        if (media) article.appendChild(media);
+        const actions = el('div', 'issue-actions');
+        const origin = externalLink(validExternalUrl(item.url), 'issue-origin', `查看原链接：${item.title}`);
+        origin.textContent = '查看原链接';
+        const source = el('span', 'issue-source', [item.author, item.source].filter(Boolean).join(' / '));
+        const save = el('button', `issue-save${state.saved.has(item.id) ? ' is-saved' : ''}`);
+        save.type = 'button';
+        save.setAttribute('aria-pressed', String(state.saved.has(item.id)));
+        save.setAttribute('aria-label', `${state.saved.has(item.id) ? '取消收藏' : '收藏'}：${item.title}`);
+        const heart = el('span', 'issue-save-icon');
+        heart.innerHTML = iconHeart;
+        save.append(heart, document.createTextNode(state.saved.has(item.id) ? '已收藏' : '收藏'));
+        save.addEventListener('click', () => toggleSaved(item));
+        actions.append(origin, source, save);
+        article.appendChild(actions);
+        section.appendChild(article);
+      });
+      reading.appendChild(section);
+    });
+  }
+  function openWeekly(issueId, itemId) {
+    state.view = 'weekly';
+    state.issueId = issueId || state.issueId;
+    state.category = '全部';
+    state.topic = '全部';
+    state.query = '';
+    search.value = '';
+    render();
+    const hash = state.issueId ? `#weekly/${encodeURIComponent(state.issueId)}` : '#weekly';
+    history.replaceState(null, '', hash);
+    const target = itemId ? document.getElementById(`weekly-item-${itemId}`) : $('#weekly');
+    (target || $('#weekly')).scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function toggleSaved(item) {
     const next = new Set(state.saved);
@@ -134,13 +301,35 @@
     notice(wasSaved ? '已从收藏中移除' : '已收藏到这个浏览器');
   }
   function render() {
+    const inWeekly = state.view === 'weekly';
+    $('#weekly').hidden = !inWeekly;
+    $('#hero').hidden = inWeekly;
+    $('#explore').hidden = inWeekly;
+    if (inWeekly) renderWeekly();
     document.querySelectorAll('[data-saved-count]').forEach(node => node.textContent = state.items.filter(item => state.saved.has(item.id)).length);
     $('#all-count').textContent = String(state.view === 'saved' ? state.items.filter(item => state.saved.has(item.id)).length : state.items.length).padStart(2, '0');
-    document.querySelectorAll('[data-view]').forEach(node => node.classList.toggle('is-active', node.dataset.view === state.view));
+    document.querySelectorAll('[data-view]').forEach(node => {
+      const active = node.dataset.view === state.view;
+      node.classList.toggle('is-active', active);
+      if (active) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
+    });
     document.querySelectorAll('[data-category]').forEach(node => {
       const active = node.dataset.category === state.category;
       node.classList.toggle('is-active', active);
       node.setAttribute('aria-pressed', String(active));
+    });
+    const topics = [...new Set(state.issues.flatMap(issue => (Array.isArray(issue.sections) ? issue.sections : [])
+      .map(section => section.title).filter(title => typeof title === 'string' && title)))];
+    const topicLine = $('#topic-line');
+    const topicFilters = $('#topic-filters');
+    topicLine.hidden = topics.length === 0;
+    topicFilters.replaceChildren();
+    ['全部', ...topics].forEach(topic => {
+      const button = el('button', `topic-filter${state.topic === topic ? ' is-active' : ''}`, topic);
+      button.type = 'button';
+      button.setAttribute('aria-pressed', String(state.topic === topic));
+      button.addEventListener('click', () => { state.topic = topic; render(); });
+      topicFilters.appendChild(button);
     });
     $('#section-title').innerHTML = state.view === 'saved' ? '我的收藏<span class="title-dot">.</span>' : '发现好内容<span class="title-dot">.</span>';
     $('#section-subtitle').textContent = state.view === 'saved' ? '喜欢的内容都在这里。收藏只保存在当前浏览器。' : '一些值得被发现、也值得被收藏的好东西。';
@@ -148,8 +337,10 @@
     const filtered = state.items.filter(item => {
       const inView = state.view !== 'saved' || state.saved.has(item.id);
       const inCategory = state.category === '全部' || item.category === state.category;
-      const text = [item.title, item.description, item.category, item.author, item.source, item.tag].join(' ').toLocaleLowerCase();
-      return inView && inCategory && (!q || text.includes(q));
+      const itemTopicNames = itemTopics(item);
+      const inTopic = state.topic === '全部' || itemTopicNames.includes(state.topic);
+      const text = [item.title, item.description, item.category, item.author, item.source, item.tag, ...itemTopicNames].join(' ').toLocaleLowerCase();
+      return inView && inCategory && inTopic && (!q || text.includes(q));
     });
     cards.replaceChildren();
     filtered.forEach(item => { const card = makeCard(item); if (card) cards.appendChild(card); });
@@ -158,32 +349,67 @@
     $('#empty-state').hidden = !empty;
     cards.hidden = empty;
     if (empty) {
-      const savedEmpty = state.view === 'saved' && state.saved.size === 0 && !q && state.category === '全部';
+      const savedEmpty = state.view === 'saved' && state.saved.size === 0 && !q && state.category === '全部' && state.topic === '全部';
       $('#empty-title').textContent = savedEmpty ? '还没有收藏内容' : '没有找到相关内容';
       $('#empty-text').textContent = savedEmpty ? '遇到喜欢的内容，点一下右上角的心形就能收藏。' : '换个关键词或分类再试试。';
     }
   }
   function resetAndDiscover() {
-    state.view = 'discover'; state.category = '全部'; state.query = ''; search.value = '';
+    state.view = 'discover'; state.category = '全部'; state.topic = '全部'; state.query = ''; search.value = '';
+    history.replaceState(null, '', '#explore');
     render();
   }
   document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
-    state.view = button.dataset.view; state.category = '全部'; state.query = ''; search.value = '';
+    if (button.dataset.view === 'weekly') { openWeekly(); return; }
+    state.view = button.dataset.view; state.category = '全部'; state.topic = '全部'; state.query = ''; search.value = '';
+    history.replaceState(null, '', '#explore');
     render();
     $('#explore').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
+  document.querySelector('.brand').addEventListener('click', () => {
+    state.view = 'discover'; state.category = '全部'; state.topic = '全部'; state.query = ''; search.value = '';
+    render();
+  });
   document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => { state.category = button.dataset.category; render(); }));
   search.addEventListener('input', event => { state.query = event.target.value; render(); });
   $('#empty-button').addEventListener('click', resetAndDiscover);
   document.addEventListener('keydown', event => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); search.focus(); }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); if (state.view === 'weekly') resetAndDiscover(); search.focus(); }
   });
   window.addEventListener('storage', event => { if (event.key === STORAGE_KEY) { state.saved = readSaved(); render(); } });
-  fetch('content.json')
-    .then(response => { if (!response.ok) throw new Error('无法加载内容'); return response.json(); })
-    .then(items => {
+  const requestedWeekly = location.hash === '#weekly' || location.hash.startsWith('#weekly/');
+  if (requestedWeekly) {
+    state.view = 'weekly';
+    try { state.issueId = decodeURIComponent(location.hash.slice('#weekly/'.length)) || null; } catch { state.issueId = null; }
+  }
+  const weeklyData = fetch('weekly-data.json', { cache: 'no-store' })
+    .then(response => { if (!response.ok) throw new Error('无法加载周刊'); return response.json(); })
+    .then(data => {
+      if (new URLSearchParams(location.search).get('preview') === 'local') {
+        try {
+          const draft = JSON.parse(localStorage.getItem('shiguang-weekly-preview-v1') || 'null');
+          if (draft && Array.isArray(draft.issues) && Array.isArray(draft.items)) {
+            $('#weekly-preview-notice').hidden = false;
+            return draft;
+          }
+        } catch { /* A damaged local preview does not affect the public site. */ }
+      }
+      return data;
+    })
+    .catch(() => { state.issuesError = true; return { issues: [], items: [] }; });
+  Promise.all([
+    fetch('content.json').then(response => { if (!response.ok) throw new Error('无法加载内容'); return response.json(); }),
+    weeklyData
+  ]).then(([items, weekly]) => {
       if (!Array.isArray(items)) throw new Error('内容格式不正确');
-      state.items = items.filter(item => item && typeof item.id === 'string' && typeof item.title === 'string' && validExternalUrl(item.url));
+      const validItem = item => item && typeof item.id === 'string' && typeof item.title === 'string' && validExternalUrl(item.url);
+      const seen = new Set();
+      state.items = [...items, ...(Array.isArray(weekly.items) ? weekly.items : [])].filter(item => {
+        if (!validItem(item) || seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      });
+      state.issues = (Array.isArray(weekly.issues) ? weekly.issues : []).filter(issue => issue && typeof issue.id === 'string' && typeof issue.title === 'string');
       render();
     })
     .catch(() => {
