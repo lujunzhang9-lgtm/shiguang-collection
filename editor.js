@@ -284,6 +284,10 @@
       const entries = imported.entries.map(entry => {
         const clean = { id: typeof entry.id === 'string' ? entry.id : makeId('item') };
         fieldNames.forEach(key => { clean[key] = typeof entry[key] === 'string' ? entry[key] : ''; });
+        if (Number.isInteger(entry.imageWidth) && entry.imageWidth > 0 && Number.isInteger(entry.imageHeight) && entry.imageHeight > 0) {
+          clean.imageWidth = entry.imageWidth;
+          clean.imageHeight = entry.imageHeight;
+        }
         if (!['摄影', '文章', '视频', '其他'].includes(clean.category)) clean.category = '其他';
         return clean;
       });
