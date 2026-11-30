@@ -117,6 +117,7 @@
         input.value = input.dataset.field === 'image' && isLocalImage(entry.image) ? '' : (entry[input.dataset.field] || (input.dataset.field === 'category' ? '文章' : ''));
         input.addEventListener('input', () => {
           entry[input.dataset.field] = input.value;
+          if (input.dataset.field === 'image') { delete entry.imageWidth; delete entry.imageHeight; }
           if (input.dataset.field === 'title') node.querySelector('.item-summary').textContent = input.value || '新内容';
           if (input.dataset.field === 'image') updateImageStatus();
           if (['title', 'image'].includes(input.dataset.field)) refreshCoverChoices();
@@ -137,9 +138,15 @@
         reader.onload = () => {
           if (!current.entries.includes(entry) || typeof reader.result !== 'string' || !isLocalImage(reader.result)) return;
           const previousImage = entry.image;
+          const previousWidth = entry.imageWidth;
+          const previousHeight = entry.imageHeight;
           entry.image = reader.result;
+          delete entry.imageWidth;
+          delete entry.imageHeight;
           if (!saveDraft()) {
             entry.image = previousImage;
+            entry.imageWidth = previousWidth;
+            entry.imageHeight = previousHeight;
             saveDraft();
             imageStatus.textContent = '浏览器空间不足，图片未保存。请缩小图片或使用图片直链。';
           } else {
@@ -169,9 +176,12 @@
   function isLocalImage(raw) {
     return typeof raw === 'string' && /^data:image\/(?:png|jpeg|webp|gif);base64,[a-z0-9+/]+=*$/i.test(raw);
   }
-  function sensitiveParam(url) {
+  function sensitiveParam(url, allowPublishedShare = false) {
     const sensitive = /^(?:.*(?:token|password|secret|api[_-]?key|session|credential|auth).*$|(?:encrypt_)?(?:did|uid|user_id|device_id)|buvid|mid|unique_k|up_id|email|mobile|report_params|timestamp|share_.*|utm_.*|spm.*|fbclid|gclid|igsh.*)$/i;
-    for (const key of url.searchParams.keys()) if (sensitive.test(key)) return key;
+    for (const key of url.searchParams.keys()) {
+      if (allowPublishedShare && key === 'xsec_token') continue;
+      if (sensitive.test(key)) return key;
+    }
     return null;
   }
   function validate(entries = current.entries, preview = false) {
@@ -189,9 +199,13 @@
           if (preview) continue;
           return `第 ${number} 条的图片只保存在本机。请先上传图片并填写公开的图片直链，再发布。`;
         }
+        if (name === 'image' && /^assets\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:jpe?g|png|webp|gif)$/i.test(value)) continue;
         const parsed = safeHttp(value, httpsOnly);
         if (!parsed) return `第 ${number} 条内容的链接格式有误，请检查。`;
-        const param = sensitiveParam(parsed);
+        // Existing Xiaohongshu share links were explicitly approved for publication.
+        const approvedShare = name === 'url' && parsed.hostname === 'www.xiaohongshu.com' &&
+          published.items.some(item => item.id === entry.id && item.url === parsed.href);
+        const param = sensitiveParam(parsed, approvedShare);
         if (param) return `第 ${number} 条内容的链接包含可能涉及隐私或密钥的参数“${param}”，请移除或换一个公开链接。`;
       }
     }
@@ -212,6 +226,10 @@
       section.itemIds.push(entry.id);
       const item = { id: entry.id, category: entry.category, title: entry.title.trim(), url: entry.url.trim() };
       ['description', 'body', 'image', 'imagePage', 'videoUrl', 'author', 'source', 'tag'].forEach(key => { if ((entry[key] || '').trim()) item[key] = entry[key].trim(); });
+      if (Number.isInteger(entry.imageWidth) && entry.imageWidth > 0 && Number.isInteger(entry.imageHeight) && entry.imageHeight > 0) {
+        item.imageWidth = entry.imageWidth;
+        item.imageHeight = entry.imageHeight;
+      }
       return item;
     });
     const issue = { id: current.issue.id, title: current.issue.title.trim(), label: current.issue.label.trim() || current.issue.title.trim(), description: current.issue.description.trim(), sections };

@@ -179,6 +179,10 @@
       image.src = imageUrl;
       image.alt = item.imageAlt || '';
       image.loading = 'lazy';
+      if (Number.isInteger(item.imageWidth) && item.imageWidth > 0 && Number.isInteger(item.imageHeight) && item.imageHeight > 0) {
+        image.width = item.imageWidth;
+        image.height = item.imageHeight;
+      }
       image.addEventListener('error', () => { figure.hidden = true; });
       figure.appendChild(image);
     }

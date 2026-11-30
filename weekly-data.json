@@ -1,16 +1,288 @@
 {
   "issues": [
     {
+      "id": "issue-feishu-example-1",
+      "title": "11月23—29「周刊 第1期」",
+      "label": "第 1 期",
+      "description": "",
+      "sections": [
+        {
+          "title": "设计&产品类文章",
+          "itemIds": [
+            "feishu-week1-item-1",
+            "feishu-week1-item-2",
+            "feishu-week1-item-3"
+          ]
+        },
+        {
+          "title": "说天说地",
+          "itemIds": [
+            "feishu-week1-item-4",
+            "feishu-week1-item-5",
+            "feishu-week1-item-6",
+            "feishu-week1-item-7",
+            "feishu-week1-item-8"
+          ]
+        },
+        {
+          "title": "摄影",
+          "itemIds": [
+            "feishu-week1-item-9",
+            "feishu-week1-item-10",
+            "feishu-week1-item-11",
+            "feishu-week1-item-12",
+            "feishu-week1-item-13",
+            "feishu-week1-item-14"
+          ]
+        },
+        {
+          "title": "优秀创意网站",
+          "itemIds": [
+            "feishu-week1-item-15"
+          ]
+        },
+        {
+          "title": "AI相关",
+          "itemIds": [
+            "feishu-week1-item-16",
+            "feishu-week1-item-17"
+          ]
+        },
+        {
+          "title": "好看的红果短剧",
+          "itemIds": [
+            "feishu-week1-item-18"
+          ]
+        }
+      ],
+      "coverItemId": "feishu-week1-item-9"
+    },
+    {
       "id": "weekly-example",
       "title": "拾光周刊 · 示例期",
       "label": "示例周刊",
       "description": "这里用网站已有的示例内容，演示一份周刊的阅读方式。以后可以替换成你每周整理的发现。",
       "sections": [
-        { "title": "摄影", "itemIds": ["light-and-space"] },
-        { "title": "设计文章", "itemIds": ["visual-hierarchy"] },
-        { "title": "视频", "itemIds": ["cloud-video-example"] }
+        {
+          "title": "摄影",
+          "itemIds": [
+            "light-and-space"
+          ]
+        },
+        {
+          "title": "设计文章",
+          "itemIds": [
+            "visual-hierarchy"
+          ]
+        },
+        {
+          "title": "视频",
+          "itemIds": [
+            "cloud-video-example"
+          ]
+        }
       ]
     }
   ],
-  "items": []
+  "items": [
+    {
+      "id": "feishu-week1-item-1",
+      "category": "文章",
+      "title": "微信输入框「进化史」",
+      "url": "https://mp.weixin.qq.com/s/GaABrMgwDLb1jiNU923vmQ",
+      "description": "微信这种大团队，对于功能的迭代，是如何思考以及去验证的",
+      "source": "mp.weixin.qq.com",
+      "image": "assets/week-01/01.png",
+      "imageWidth": 1080,
+      "imageHeight": 321
+    },
+    {
+      "id": "feishu-week1-item-2",
+      "category": "文章",
+      "title": "强UI设计师如何补齐全链路能力？」",
+      "url": "https://www.xiaohongshu.com/explore/6afd5bef000000002903c413?xsec_token=CBon5ByG3mRVgib11Puu2ZjTLdf_u6VtDMe6NF9M7jrxk%3D&xsec_source=app_share",
+      "author": "纪笙｜设计思维进阶",
+      "source": "xiaohongshu.com",
+      "image": "assets/week-01/02.jpg",
+      "imageWidth": 723,
+      "imageHeight": 964
+    },
+    {
+      "id": "feishu-week1-item-3",
+      "category": "文章",
+      "title": "UX被问到VibeCoding，该怎么回答？",
+      "url": "https://www.xiaohongshu.com/explore/6ad224f10000000015016df7?xsec_token=CBgAQ2kJCBHJWvIcW28p_1Hlz5FwQ6F2q5Z9DZ4VpKlUI%3D&xsec_source=app_share",
+      "author": "叙茶拾光（设计照进生活）",
+      "source": "xiaohongshu.com",
+      "image": "assets/week-01/03.webp",
+      "imageWidth": 1080,
+      "imageHeight": 1800
+    },
+    {
+      "id": "feishu-week1-item-4",
+      "category": "视频",
+      "title": "拉开差距的潜在品质，“敢于学习”",
+      "url": "https://www.bilibili.com/video/BV1WnxA62EbW/",
+      "author": "像素范",
+      "source": "bilibili.com",
+      "image": "assets/week-01/04.jpg",
+      "imageWidth": 1120,
+      "imageHeight": 630
+    },
+    {
+      "id": "feishu-week1-item-5",
+      "category": "视频",
+      "title": "毫不夸张地说，这是全网最深度且独一份的AI剪辑教程",
+      "url": "https://x.com/dashiAIxz/status/2122492466490433678",
+      "author": "大师的AI小灶",
+      "source": "x.com",
+      "image": "assets/week-01/05.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675
+    },
+    {
+      "id": "feishu-week1-item-6",
+      "category": "视频",
+      "title": "🎬这是一支在今年引爆全网的现象级 MV 短片… GENER8ION 与 Yung Lean 合作的《Storm》，MV 由法国导演 Romain Gavras 执导，编舞则由 Damien Jalet 负责",
+      "url": "https://weixin.qq.com/sph/AuFjD1LKnv",
+      "author": "GENER8ION / Yung Lean",
+      "source": "weixin.qq.com",
+      "image": "assets/week-01/06.jpg",
+      "imagePage": "https://www.youtube.com/watch?v=x6_mbnsh6VU",
+      "imageWidth": 1280,
+      "imageHeight": 720
+    },
+    {
+      "id": "feishu-week1-item-7",
+      "category": "视频",
+      "title": "一个月入15万的 25 岁 AI 博主， 聊赚钱最扎心的一句话：别急着原创，先学会“抄”！",
+      "url": "https://x.com/wuyi_ai/status/2124732172670324968/video/1",
+      "author": "五一同学",
+      "source": "x.com",
+      "image": "assets/week-01/07.jpg",
+      "imageWidth": 480,
+      "imageHeight": 852
+    },
+    {
+      "id": "feishu-week1-item-8",
+      "category": "其他",
+      "title": "工作里的表达力更强就是话语权更强！",
+      "url": "https://www.xiaohongshu.com/explore/6ae48501000000001802d983?xsec_token=CBb8N1cUiMK1pFIjKKs7y8fsOqRDdcNa6_kaCdGA1FGV4%3D&xsec_source=app_share",
+      "author": "徐一ZIA",
+      "source": "xiaohongshu.com",
+      "image": "assets/week-01/08.jpg",
+      "imageWidth": 723,
+      "imageHeight": 964
+    },
+    {
+      "id": "feishu-week1-item-9",
+      "category": "摄影",
+      "title": "失约的海",
+      "url": "http://www.cnu.cc/works/684758",
+      "author": "鱼的库洛牌",
+      "source": "cnu.cc",
+      "image": "assets/week-01/09.jpg",
+      "imageWidth": 920,
+      "imageHeight": 517
+    },
+    {
+      "id": "feishu-week1-item-10",
+      "category": "摄影",
+      "title": "巴黎街头的恋人",
+      "url": "http://www.cnu.cc/works/684774",
+      "author": "davidignaz",
+      "source": "cnu.cc",
+      "image": "assets/week-01/10.jpg",
+      "imageWidth": 920,
+      "imageHeight": 1227
+    },
+    {
+      "id": "feishu-week1-item-11",
+      "category": "摄影",
+      "title": "人像",
+      "url": "https://www.instagram.com/p/DfAcR4skocF/",
+      "author": "巻（yizhongjuan）",
+      "source": "instagram.com",
+      "image": "assets/week-01/11.jpg",
+      "imageWidth": 2433,
+      "imageHeight": 3244
+    },
+    {
+      "id": "feishu-week1-item-12",
+      "category": "摄影",
+      "title": "新手摄影知识：角度、景别、焦距、方向",
+      "url": "https://www.xiaohongshu.com/explore/6a0009f3000000003701ec4c?xsec_token=CBm668_cqVYAZWVf60bgs_1A1J_yphPpFUUKMkuLOhes4%3D&xsec_source=app_share",
+      "author": "时尚映像",
+      "source": "xiaohongshu.com",
+      "image": "assets/week-01/12.webp",
+      "imageWidth": 1080,
+      "imageHeight": 1443
+    },
+    {
+      "id": "feishu-week1-item-13",
+      "category": "摄影",
+      "title": "情绪人像 | Tina Sosna",
+      "url": "http://www.cnu.cc/works/685154",
+      "author": "Tina Sosna",
+      "source": "cnu.cc",
+      "image": "assets/week-01/13.jpg",
+      "imageWidth": 920,
+      "imageHeight": 613
+    },
+    {
+      "id": "feishu-week1-item-14",
+      "category": "摄影",
+      "title": "光影，情绪",
+      "url": "http://www.cnu.cc/works/685059",
+      "description": "艺术家 Hannes Caspar 的 AI 人像创作。",
+      "author": "Hannes Caspar",
+      "source": "cnu.cc",
+      "image": "assets/week-01/14.jpg",
+      "imageWidth": 920,
+      "imageHeight": 1226
+    },
+    {
+      "id": "feishu-week1-item-15",
+      "category": "其他",
+      "title": "可交互式网站",
+      "url": "https://midnightvideo.cuchillo.rocks/",
+      "author": "Cuchillo",
+      "source": "midnightvideo.cuchillo.rocks",
+      "image": "assets/week-01/15.jpg",
+      "imageWidth": 1280,
+      "imageHeight": 720
+    },
+    {
+      "id": "feishu-week1-item-16",
+      "category": "其他",
+      "title": "我靠！原来这些工作室这么赚钱！Muse生成美女发抖音作品，抖音识别不出是Ai",
+      "url": "https://x.com/Crypto_146827/status/2122901607709127043",
+      "author": "Lin数字资产",
+      "source": "x.com",
+      "image": "assets/week-01/16.jpg",
+      "imageWidth": 675,
+      "imageHeight": 1200
+    },
+    {
+      "id": "feishu-week1-item-17",
+      "category": "视频",
+      "title": "带有暧昧剧情的日式风格 饮料广告， 纯文生视频模式，生成一段这样带剧情的AI广告视频，演技 不输一般的演员(带有提示词）",
+      "url": "https://x.com/TanLuAI/status/2125202125445550204",
+      "author": "探路AI",
+      "source": "x.com",
+      "image": "assets/week-01/17.jpg",
+      "imageWidth": 1200,
+      "imageHeight": 675
+    },
+    {
+      "id": "feishu-week1-item-18",
+      "category": "视频",
+      "title": "1. 《谁让这个文盲修仙的》",
+      "url": "https://novelquickapp.com/hongguo/ug/pages/video-animation-share?video_id=7709114780467858456&vid=7709114887665896472&page_type=video-animation-share",
+      "source": "novelquickapp.com",
+      "image": "assets/week-01/18.webp",
+      "imageWidth": 1280,
+      "imageHeight": 720
+    }
+  ]
 }
