@@ -81,9 +81,14 @@
       img.src = imageUrl;
       img.alt = item.imageAlt || '';
       img.loading = 'lazy';
+      if (Number.isInteger(item.imageWidth) && item.imageWidth > 0 && Number.isInteger(item.imageHeight) && item.imageHeight > 0) {
+        img.width = item.imageWidth;
+        img.height = item.imageHeight;
+      }
       img.addEventListener('error', () => { img.remove(); });
       link.appendChild(img);
     } else {
+      visual.classList.add('is-graphic');
       const kind = Object.hasOwn(coverLabels, item.cover) ? item.cover : 'stories';
       const [top, title] = coverLabels[kind];
       const graphic = el('div', `graphic-cover ${kind}`);
