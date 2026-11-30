@@ -1,0 +1,104 @@
+[
+  {
+    "id": "light-and-space",
+    "category": "摄影",
+    "title": "建筑里的光与影",
+    "description": "混凝土、几何线条与自然光，构成一幅安静的画面。",
+    "author": "Raimo Lantelankallio",
+    "source": "Unsplash",
+    "url": "https://unsplash.com/photos/modern-concrete-architecture-with-dramatic-light-and-shadow-W6ZYYtHCzis",
+    "image": "architecture.jpg",
+    "imageAlt": "混凝土建筑空间里鲜明的光线和阴影",
+    "tag": "建筑摄影"
+  },
+  {
+    "id": "visual-hierarchy",
+    "category": "文章",
+    "title": "视觉层级：让设计更易读",
+    "description": "从颜色、对比、大小和分组出发，理解设计如何引导视线。",
+    "author": "Kelley Gordon",
+    "source": "Nielsen Norman Group",
+    "url": "https://www.nngroup.com/articles/visual-hierarchy-ux-definition/",
+    "cover": "hierarchy",
+    "tag": "设计思考"
+  },
+  {
+    "id": "parallel-print",
+    "category": "视频",
+    "title": "Parallel Print：印刷的节奏",
+    "description": "一部观察书籍制作过程的短片，关于纸张、机器与创作。",
+    "author": "Baptiste Honorin",
+    "source": "NOWNESS",
+    "url": "https://www.nowness.com/films/parallel-print-baptiste-honorin/",
+    "cover": "print",
+    "tag": "创意短片"
+  },
+  {
+    "id": "street-shadow",
+    "category": "摄影",
+    "title": "城市阴影中的一瞬",
+    "description": "在街头光线与建筑的留白里，看见一个人的身影。",
+    "author": "Howen",
+    "source": "Unsplash",
+    "url": "https://unsplash.com/photos/a-person-standing-in-the-shadows-of-a-building-SWJKpYFIe74",
+    "image": "street.jpg",
+    "imageAlt": "站在建筑阴影中的人物",
+    "tag": "街头摄影"
+  },
+  {
+    "id": "design-systems",
+    "category": "文章",
+    "title": "从零开始认识设计系统",
+    "description": "Figma 的入门课程，梳理组件、设计基础与系统维护。",
+    "author": "Figma Learn",
+    "source": "Figma",
+    "url": "https://help.figma.com/hc/en-us/articles/14552901442839-Overview-Introduction-to-design-systems",
+    "cover": "systems",
+    "tag": "设计系统"
+  },
+  {
+    "id": "private-view-peggy",
+    "category": "视频",
+    "title": "走进艺术家 Peggy 的创作世界",
+    "description": "一段关于记忆、肌理与绘画过程的影像记录。",
+    "author": "Andreas Pasvantis",
+    "source": "NOWNESS",
+    "url": "https://www.nowness.com/films/peggy-kuiper-andreas-pasvantis/",
+    "cover": "peggy",
+    "tag": "艺术与影像"
+  },
+  {
+    "id": "peaceful-sea",
+    "category": "摄影",
+    "title": "平静的海与远山",
+    "description": "温哥华海面上的柔和光线，让时间慢下来。",
+    "author": "Spencer Watson",
+    "source": "Unsplash",
+    "url": "https://unsplash.com/photos/ocean-water-and-silhouette-of-mountains-landscape-photography-ELPo4uJVX_8",
+    "image": "sea.jpg",
+    "imageAlt": "平静海水与远处的山峦剪影",
+    "tag": "风景摄影"
+  },
+  {
+    "id": "ux-storytelling",
+    "category": "文章",
+    "title": "如何用故事传达设计想法",
+    "description": "一份 UX 叙事学习指南，探索如何讲清用户需求与设计决策。",
+    "author": "Nielsen Norman Group",
+    "source": "Nielsen Norman Group",
+    "url": "https://www.nngroup.com/articles/storytelling-study-guide/",
+    "cover": "stories",
+    "tag": "用户体验"
+  },
+  {
+    "id": "coco-capitan",
+    "category": "视频",
+    "title": "Coco Capitán 的影像短片",
+    "description": "艺术家用镜头记录人物姿态与那些稍纵即逝的念头。",
+    "author": "Coco Capitán",
+    "source": "NOWNESS / YouTube",
+    "url": "https://www.youtube.com/watch?v=Q-5knSUhPv8",
+    "cover": "coco",
+    "tag": "人物与影像"
+  }
+]

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="拾光集，一个收藏摄影、设计文章、视频与美好发现的小地方。">
+  <meta name="theme-color" content="#f8f9f6">
+  <title>拾光集 — 收藏值得再看一次的好内容</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#explore">跳到内容</a>
+  <header class="site-header">
+    <div class="header-inner wrap">
+      <a class="brand" href="#top" aria-label="拾光集首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-name">拾光集<small>THE GOOD FINDS</small></span>
+      </a>
+      <nav class="main-nav" aria-label="主要导航">
+        <button class="nav-link is-active" type="button" data-view="discover">发现</button>
+        <button class="nav-link" type="button" data-view="saved">我的收藏 <span class="saved-count" data-saved-count>0</span></button>
+      </nav>
+      <div class="header-note"><span class="tiny-star">✳</span> 为好内容留一个位置</div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="sparkle">✳</span> A LITTLE SPACE FOR GOOD FINDS</div>
+        <h1 id="hero-title">把喜欢的，<br><span>留在这里。</span></h1>
+        <p>一张照片，一篇文章，一段视频。<br>收集那些让人想停下来、再看一次的好内容。</p>
+        <div class="hero-actions">
+          <a class="primary-link" href="#explore">开始探索 <span aria-hidden="true">✳</span></a>
+          <span class="hero-aside">FOR CURIOUS MINDS <b>✷</b></span>
+        </div>
+      </div>
+      <a class="hero-image" href="https://unsplash.com/photos/modern-concrete-architecture-with-dramatic-light-and-shadow-W6ZYYtHCzis" target="_blank" rel="noopener noreferrer" aria-label="打开 Raimo Lantelankallio 的摄影原作">
+        <img src="architecture.jpg" alt="建筑空间里的光线与几何阴影" fetchpriority="high">
+        <span class="hero-image-caption"><span>LIGHT &amp; SPACE</span><span>摄影 © Raimo Lantelankallio / Unsplash</span></span>
+        <span class="photo-stamp" aria-hidden="true">GOOD<br>THINGS<br>INSIDE <b>✳</b></span>
+      </a>
+      <div class="side-label" aria-hidden="true">A COLLECTION OF THINGS WORTH KEEPING</div>
+    </section>
+
+    <div class="ticker" aria-hidden="true"><div class="wrap ticker-inner"><span>PHOTOGRAPHY</span><i>✳</i><span>DESIGN</span><i>✳</i><span>FILMS</span><i>✳</i><span>GOOD IDEAS</span><i>✳</i><span>AND EVERYTHING IN BETWEEN</span></div></div>
+
+    <section class="explore wrap" id="explore" aria-labelledby="section-title">
+      <div class="section-heading">
+        <div><p class="section-kicker">THE COLLECTION <span>✳</span></p><h2 id="section-title">发现好内容<span class="title-dot">.</span></h2><p class="section-subtitle" id="section-subtitle">一些值得被发现、也值得被收藏的好东西。</p></div>
+        <label class="search-box"><span class="sr-only">搜索内容</span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="10.75" cy="10.75" r="6.75" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><input id="search" type="search" placeholder="搜索感兴趣的内容" autocomplete="off"><kbd>⌘ K</kbd></label>
+      </div>
+      <div class="filter-line">
+        <div class="filters" role="group" aria-label="内容分类">
+          <button type="button" class="filter is-active" data-category="全部" aria-pressed="true">全部 <span id="all-count"></span></button>
+          <button type="button" class="filter" data-category="摄影" aria-pressed="false">摄影</button>
+          <button type="button" class="filter" data-category="文章" aria-pressed="false">文章</button>
+          <button type="button" class="filter" data-category="视频" aria-pressed="false">视频</button>
+          <button type="button" class="filter" data-category="其他" aria-pressed="false">其他</button>
+        </div>
+        <p class="results-count" id="results-count" role="status" aria-live="polite"></p>
+      </div>
+      <p class="sample-note">这里先放了几条示例内容，之后可以换成你的发现。</p>
+      <div class="cards" id="cards" aria-live="polite"><div class="loading">正在打开收藏馆…</div></div>
+      <div class="empty-state" id="empty-state" hidden><span aria-hidden="true">✳</span><h3 id="empty-title"></h3><p id="empty-text"></p><button class="empty-button" type="button" id="empty-button">看看全部内容</button></div>
+      <div class="collection-foot"><span>THAT'S A GOOD LITTLE COLLECTION.</span><span>慢慢看，总会遇见喜欢的。<b>✳</b></span></div>
+    </section>
+    <section class="end-note wrap"><span class="end-icon" aria-hidden="true">✳</span><div><p>KEEP THE GOOD STUFF CLOSE</p><h2>好东西，值得被记住。</h2><span>每一次收藏，都是留给未来的自己的一点灵感。</span></div><a class="end-link" href="#top">回到顶部 <span aria-hidden="true">✳</span></a></section>
+  </main>
+  <footer class="footer wrap"><a class="footer-brand" href="#top">拾光集 <span>✳</span></a><p>一个关于发现与收藏的角落。<br>内容版权归原作者所有，点击卡片可访问原链接。</p><div>MADE FOR CURIOUS MINDS<br><span>收藏保存在当前浏览器中</span></div></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
