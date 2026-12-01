@@ -3,6 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <script>
+    (() => {
+      if (new URLSearchParams(location.search).get("preview") === "local") return;
+      const destination = new URL("https://shiguang-publisher-202612.jjboyboy.chatgpt.site/");
+      const next = location.hash.startsWith("#weekly") ? location.hash : "#explore";
+      try {
+        const saved = JSON.parse(localStorage.getItem("shiguang-favorites-v1") || "[]");
+        const ids = Array.isArray(saved) ? saved.filter(id => typeof id === "string" && /^[a-z0-9_-]{1,160}$/i.test(id)).slice(0, 500) : [];
+        if (ids.length) {
+          const params = new URLSearchParams({ "shiguang-favorites": JSON.stringify(ids), next });
+          destination.hash = params.toString();
+        } else destination.hash = next;
+      } catch { destination.hash = next; }
+      location.replace(destination.href);
+    })();
+  </script>
   <meta name="description" content="拾光集，一个收藏摄影、设计文章、视频与美好发现的小地方。">
   <meta name="theme-color" content="#f8f9f6">
   <title>拾光集 — 收藏值得再看一次的好内容</title>
