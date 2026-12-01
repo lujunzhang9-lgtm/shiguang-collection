@@ -297,3 +297,57 @@ body, .site-header, .search-box, .end-note { background: #fff; color: #000; }
   .issue-text { font-size: 16px; }
   .weekly-header .weekly-preview-notice { right: 8px; bottom: 8px; font-size: 12px; }
 }
+
+/* A compact, responsive discovery feed; preserve each image's original proportions. */
+.explore { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.section-heading h2 { font-size: 28px; font-weight: 700; letter-spacing: 0; }
+.section-subtitle { color: #707070; font-size: 15px; line-height: 1.6; }
+.filter-line { margin-top: 32px; border-bottom: 0; }
+.filters { gap: 6px; border: 0; }
+.filter, .filter:first-child { min-height: 40px; padding: 9px 17px; border-radius: 999px; color: #555; font-size: 15px; line-height: 1.45; }
+.filter:hover { background: #f7f7f7; color: #161616; }
+.filter.is-active { background: #f0f0f0; color: #161616; font-weight: 700; }
+.filter.is-active:after { display: none; }
+.filter span { color: #777; font-size: 12px; }
+.topic-line { margin-top: 18px; }
+.topic-filter { min-height: 34px; padding: 6px 13px; border: 0; border-radius: 999px; background: #f7f7f7; color: #555; font-size: 13px; }
+.topic-filter:hover { background: #efefef; color: #222; }
+.topic-filter.is-active { background: #eaeaea; color: #111; font-weight: 700; }
+.cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; padding-top: 22px; }
+.cards-column { gap: 30px; }
+.card-visual { height: auto; aspect-ratio: auto; overflow: hidden; border-radius: 13px; background: #f4f4f4; }
+.card-visual.is-graphic { aspect-ratio: 1.43 / 1; }
+.card-cover, .card-cover img { height: auto; }
+.card-cover img { width: 100%; object-fit: initial; }
+.card-copy { padding: 11px 3px 0; }
+.card-copy h3 { margin: 0; color: #242424; font-size: 16px; line-height: 1.48; font-weight: 650; letter-spacing: 0; overflow-wrap: anywhere; }
+.card-copy .description { margin: 6px 0 0; min-height: 0; color: #666; font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.card-copy .card-bottom { margin-top: 10px; font-size: 13px; }
+.card-copy .origin { color: #444; }
+.save-button { width: 38px; height: 38px; top: 10px; right: 10px; }
+@media (max-width: 1599px) { .cards { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+@media (max-width: 1100px) { .cards { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+@media (max-width: 759px) {
+  .section-heading h2 { font-size: 25px; }
+  .section-subtitle { font-size: 14px; }
+  .filter-line { margin-top: 20px; }
+  .filter, .filter:first-child { min-height: 40px; padding: 9px 13px; font-size: 14px; }
+  .cards { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; padding-top: 18px; }
+  .cards-column { gap: 24px; }
+  .card-visual { border-radius: 10px; }
+  .card-copy { padding: 9px 2px 0; }
+  .card-copy h3 { font-size: 15px; }
+  .card-copy .description { font-size: 13px; }
+  .save-button { width: 36px; height: 36px; top: 8px; right: 8px; }
+}
+@media (max-width: 359px) { .cards { grid-template-columns: 1fr; } }
+
+/* Keep the main navigation aligned with the selected category tabs. */
+.site-header .main-nav { align-items: center; gap: 6px; }
+.site-header .nav-link { height: 42px; min-height: 42px; padding: 0 16px; border: 0; border-radius: 999px; color: #555; font-size: 15px; white-space: nowrap; }
+.site-header .nav-link:hover { background: #f8f8f8; color: #161616; }
+.site-header .nav-link.is-active { background: #f0f0f0; color: #161616; font-weight: 700; }
+@media (max-width: 760px) {
+  .site-header .main-nav { gap: 2px; }
+  .site-header .nav-link { height: 40px; min-height: 40px; padding: 0 9px; font-size: 13px; }
+}

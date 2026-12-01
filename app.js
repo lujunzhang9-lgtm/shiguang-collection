@@ -370,7 +370,7 @@
       const text = [item.title, item.description, item.category, item.author, item.source, item.tag, ...itemTopicNames].join(' ').toLocaleLowerCase();
       return inView && inCategory && inTopic && (!q || text.includes(q));
     });
-    const columnCount = window.matchMedia('(max-width: 430px)').matches ? 1 : window.matchMedia('(max-width: 900px)').matches ? 2 : 3;
+    const columnCount = window.matchMedia('(max-width: 359px)').matches ? 1 : window.matchMedia('(max-width: 759px)').matches ? 2 : window.matchMedia('(max-width: 1100px)').matches ? 3 : window.matchMedia('(max-width: 1599px)').matches ? 4 : 5;
     const columns = filtered.length ? Array.from({ length: columnCount }, () => el('div', 'cards-column')) : [];
     filtered.forEach((item, index) => { const card = makeCard(item); if (card) columns[index % columnCount].appendChild(card); });
     cards.replaceChildren(...columns);
@@ -407,7 +407,7 @@
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); if (state.view === 'weekly') resetAndDiscover(); search.focus(); }
   });
   window.addEventListener('storage', event => { if (event.key === STORAGE_KEY) { state.saved = readSaved(); render(); } });
-  ['(max-width: 430px)', '(max-width: 900px)'].forEach(query => window.matchMedia(query).addEventListener('change', render));
+  ['(max-width: 359px)', '(max-width: 759px)', '(max-width: 1100px)', '(max-width: 1599px)'].forEach(query => window.matchMedia(query).addEventListener('change', render));
   const requestedWeekly = location.hash === '#weekly' || location.hash.startsWith('#weekly/');
   if (requestedWeekly) {
     state.view = 'weekly';
