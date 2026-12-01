@@ -10,10 +10,9 @@
     stories: ['THOUGHTS ON UX', 'STORIES\nTHAT STAY'],
     coco: ['A FILM BY NOWNESS', 'IN A\nMOMENT']
   };
-  const state = { items: [], issues: [], issuesError: false, issueId: null, category: '全部', topic: '全部', view: 'discover', query: '', saved: readSaved() };
+  const state = { items: [], issues: [], issuesError: false, issueId: null, topic: '全部', view: 'discover', saved: readSaved() };
   const $ = selector => document.querySelector(selector);
   const cards = $('#cards');
-  const search = $('#search');
   const toast = $('#toast');
   let toastTimer;
 
@@ -113,13 +112,8 @@
     const titleLink = externalLink(url, '', `打开原链接：${item.title}`);
     titleLink.textContent = item.title;
     title.appendChild(titleLink);
-    const bottom = el('div', 'card-bottom');
-    const origin = externalLink(url, 'origin', `打开原链接：${item.title}`);
-    origin.textContent = '查看原链接';
-    bottom.appendChild(origin);
     copy.appendChild(title);
     if (typeof item.description === 'string' && item.description.trim()) copy.appendChild(el('p', 'description', item.description));
-    copy.appendChild(bottom);
     card.append(visual, copy);
     return card;
   }
@@ -309,10 +303,7 @@
   function openWeekly(issueId, itemId) {
     state.view = 'weekly';
     state.issueId = issueId || state.issueId;
-    state.category = '全部';
     state.topic = '全部';
-    state.query = '';
-    search.value = '';
     render();
     const hash = state.issueId ? `#weekly/${encodeURIComponent(state.issueId)}` : '#weekly';
     history.replaceState(null, '', hash);
@@ -335,22 +326,14 @@
     $('#explore').hidden = inWeekly;
     if (inWeekly) renderWeekly();
     document.querySelectorAll('[data-saved-count]').forEach(node => node.textContent = state.items.filter(item => state.saved.has(item.id)).length);
-    $('#all-count').textContent = String(state.view === 'saved' ? state.items.filter(item => state.saved.has(item.id)).length : state.items.length).padStart(2, '0');
     document.querySelectorAll('[data-view]').forEach(node => {
       const active = node.dataset.view === state.view;
       node.classList.toggle('is-active', active);
       if (active) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
     });
-    document.querySelectorAll('[data-category]').forEach(node => {
-      const active = node.dataset.category === state.category;
-      node.classList.toggle('is-active', active);
-      node.setAttribute('aria-pressed', String(active));
-    });
     const topics = [...new Set(state.issues.flatMap(issue => (Array.isArray(issue.sections) ? issue.sections : [])
       .map(section => section.title).filter(title => typeof title === 'string' && title)))];
-    const topicLine = $('#topic-line');
     const topicFilters = $('#topic-filters');
-    topicLine.hidden = topics.length === 0;
     topicFilters.replaceChildren();
     ['全部', ...topics].forEach(topic => {
       const button = el('button', `topic-filter${state.topic === topic ? ' is-active' : ''}`, topic);
@@ -359,53 +342,60 @@
       button.addEventListener('click', () => { state.topic = topic; render(); });
       topicFilters.appendChild(button);
     });
-    $('#section-title').innerHTML = state.view === 'saved' ? '我的收藏<span class="title-dot">.</span>' : '发现好内容<span class="title-dot">.</span>';
-    $('#section-subtitle').textContent = state.view === 'saved' ? '喜欢的内容都在这里。收藏只保存在当前浏览器。' : '一些值得被发现、也值得被收藏的好东西。';
-    const q = state.query.trim().toLocaleLowerCase();
+    $('#section-title').textContent = state.view === 'saved' ? '我的收藏' : '发现好内容';
     const filtered = state.items.filter(item => {
       const inView = state.view !== 'saved' || state.saved.has(item.id);
-      const inCategory = state.category === '全部' || item.category === state.category;
-      const itemTopicNames = itemTopics(item);
-      const inTopic = state.topic === '全部' || itemTopicNames.includes(state.topic);
-      const text = [item.title, item.description, item.category, item.author, item.source, item.tag, ...itemTopicNames].join(' ').toLocaleLowerCase();
-      return inView && inCategory && inTopic && (!q || text.includes(q));
+      return inView && (state.topic === '全部' || itemTopics(item).includes(state.topic));
     });
     const columnCount = window.matchMedia('(max-width: 359px)').matches ? 1 : window.matchMedia('(max-width: 759px)').matches ? 2 : window.matchMedia('(max-width: 1100px)').matches ? 3 : window.matchMedia('(max-width: 1599px)').matches ? 4 : 5;
     const columns = filtered.length ? Array.from({ length: columnCount }, () => el('div', 'cards-column')) : [];
-    filtered.forEach((item, index) => { const card = makeCard(item); if (card) columns[index % columnCount].appendChild(card); });
+    const renderedCards = filtered.map(makeCard).filter(Boolean);
+    cards.hidden = !renderedCards.length;
     cards.replaceChildren(...columns);
+    const arrange = () => {
+      if (!columns.length || !cards.contains(columns[0])) return;
+      columns.forEach(column => column.replaceChildren());
+      renderedCards.forEach(card => {
+        const shortest = columns.reduce((best, column) => column.getBoundingClientRect().height < best.getBoundingClientRect().height ? column : best);
+        shortest.appendChild(card);
+      });
+    };
+    arrange();
+    let pendingLayout = 0;
+    const scheduleLayout = () => {
+      if (pendingLayout) return;
+      pendingLayout = requestAnimationFrame(() => { pendingLayout = 0; arrange(); });
+    };
+    renderedCards.forEach(card => card.querySelectorAll('img:not([width]), img:not([height])').forEach(image => {
+      if (!image.complete) { image.addEventListener('load', scheduleLayout, { once: true }); image.addEventListener('error', scheduleLayout, { once: true }); }
+    }));
     $('#results-count').textContent = `共 ${filtered.length} 条内容`;
     const empty = filtered.length === 0;
     $('#empty-state').hidden = !empty;
     cards.hidden = empty;
     if (empty) {
-      const savedEmpty = state.view === 'saved' && state.saved.size === 0 && !q && state.category === '全部' && state.topic === '全部';
+      const savedEmpty = state.view === 'saved' && state.saved.size === 0 && state.topic === '全部';
       $('#empty-title').textContent = savedEmpty ? '还没有收藏内容' : '没有找到相关内容';
-      $('#empty-text').textContent = savedEmpty ? '遇到喜欢的内容，点一下右上角的心形就能收藏。' : '换个关键词或分类再试试。';
+      $('#empty-text').textContent = savedEmpty ? '遇到喜欢的内容，点一下右上角的心形就能收藏。' : '这个栏目暂时没有内容。';
     }
   }
   function resetAndDiscover() {
-    state.view = 'discover'; state.category = '全部'; state.topic = '全部'; state.query = ''; search.value = '';
+    state.view = 'discover'; state.topic = '全部';
     history.replaceState(null, '', '#explore');
     render();
   }
   document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', () => {
     if (button.dataset.view === 'weekly') { openWeekly(); return; }
-    state.view = button.dataset.view; state.category = '全部'; state.topic = '全部'; state.query = ''; search.value = '';
+    state.view = button.dataset.view; state.topic = '全部';
     history.replaceState(null, '', '#explore');
     render();
     $('#explore').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
   document.querySelector('.brand').addEventListener('click', () => {
-    state.view = 'discover'; state.category = '全部'; state.topic = '全部'; state.query = ''; search.value = '';
+    state.view = 'discover'; state.topic = '全部';
     render();
   });
-  document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => { state.category = button.dataset.category; render(); }));
-  search.addEventListener('input', event => { state.query = event.target.value; render(); });
   $('#empty-button').addEventListener('click', resetAndDiscover);
-  document.addEventListener('keydown', event => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); if (state.view === 'weekly') resetAndDiscover(); search.focus(); }
-  });
   window.addEventListener('storage', event => { if (event.key === STORAGE_KEY) { state.saved = readSaved(); render(); } });
   ['(max-width: 359px)', '(max-width: 759px)', '(max-width: 1100px)', '(max-width: 1599px)'].forEach(query => window.matchMedia(query).addEventListener('change', render));
   const requestedWeekly = location.hash === '#weekly' || location.hash.startsWith('#weekly/');

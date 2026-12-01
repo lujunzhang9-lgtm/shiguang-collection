@@ -7,8 +7,8 @@
   <meta name="theme-color" content="#f8f9f6">
   <title>拾光集 — 收藏值得再看一次的好内容</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=cards-layout-2">
-  <script src="app.js?v=cards-layout-2" defer></script>
+  <link rel="stylesheet" href="styles.css?v=weekly-tabs-3">
+  <script src="app.js?v=weekly-tabs-3" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#explore">跳到内容</a>
@@ -54,22 +54,11 @@
     </section>
 
     <section class="explore wrap" id="explore" aria-labelledby="section-title">
-      <div class="section-heading">
-        <div><p class="section-kicker">THE COLLECTION <span>✳</span></p><h2 id="section-title">发现好内容<span class="title-dot">.</span></h2><p class="section-subtitle" id="section-subtitle">一些值得被发现、也值得被收藏的好东西。</p></div>
-        <label class="search-box"><span class="sr-only">搜索内容</span><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none"><circle cx="10.75" cy="10.75" r="6.75" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><input id="search" type="search" placeholder="搜索感兴趣的内容" autocomplete="off"><kbd>⌘ K</kbd></label>
-      </div>
+      <h2 class="sr-only" id="section-title">发现好内容</h2>
       <div class="filter-line">
-        <div class="filters" role="group" aria-label="内容分类">
-          <button type="button" class="filter is-active" data-category="全部" aria-pressed="true">全部 <span id="all-count"></span></button>
-          <button type="button" class="filter" data-category="摄影" aria-pressed="false">摄影</button>
-          <button type="button" class="filter" data-category="文章" aria-pressed="false">文章</button>
-          <button type="button" class="filter" data-category="视频" aria-pressed="false">视频</button>
-          <button type="button" class="filter" data-category="其他" aria-pressed="false">其他</button>
-        </div>
+        <div class="topic-filters" id="topic-filters" role="group" aria-label="按周刊栏目筛选"></div>
         <p class="results-count" id="results-count" role="status" aria-live="polite"></p>
       </div>
-      <div class="topic-line" id="topic-line" hidden><span>按周刊栏目</span><div class="topic-filters" id="topic-filters" role="group" aria-label="按周刊栏目筛选"></div></div>
-      <p class="sample-note">这里收录每期周刊中的内容。</p>
       <div class="cards" id="cards" aria-live="polite"><div class="loading">正在打开收藏馆…</div></div>
       <div class="empty-state" id="empty-state" hidden><span aria-hidden="true">✳</span><h3 id="empty-title"></h3><p id="empty-text"></p><button class="empty-button" type="button" id="empty-button">看看全部内容</button></div>
       <div class="collection-foot"><span>THAT'S A GOOD LITTLE COLLECTION.</span><span>慢慢看，总会遇见喜欢的。<b>✳</b></span></div>
