@@ -106,7 +106,7 @@
     save.setAttribute('aria-pressed', String(state.saved.has(item.id)));
     save.innerHTML = iconHeart;
     save.addEventListener('click', () => toggleSaved(item));
-    visual.append(link, save);
+    visual.appendChild(link);
     const copy = el('div', 'card-copy');
     const title = el('h3');
     const titleLink = externalLink(url, '', `打开原链接：${item.title}`);
@@ -114,7 +114,9 @@
     title.appendChild(titleLink);
     copy.appendChild(title);
     if (typeof item.description === 'string' && item.description.trim()) copy.appendChild(el('p', 'description', item.description));
-    card.append(visual, copy);
+    const actions = el('div', 'card-actions');
+    actions.appendChild(save);
+    card.append(copy, visual, actions);
     return card;
   }
   function issueItemIds(issue) {
@@ -347,7 +349,7 @@
       const inView = state.view !== 'saved' || state.saved.has(item.id);
       return inView && (state.topic === '全部' || itemTopics(item).includes(state.topic));
     });
-    const columnCount = window.matchMedia('(max-width: 359px)').matches ? 1 : window.matchMedia('(max-width: 759px)').matches ? 2 : window.matchMedia('(max-width: 1100px)').matches ? 3 : window.matchMedia('(max-width: 1599px)').matches ? 4 : 5;
+    const columnCount = window.matchMedia('(max-width: 359px)').matches ? 1 : window.matchMedia('(max-width: 1100px)').matches ? 2 : window.matchMedia('(max-width: 1599px)').matches ? 3 : 4;
     const columns = filtered.length ? Array.from({ length: columnCount }, () => el('div', 'cards-column')) : [];
     const renderedCards = filtered.map(makeCard).filter(Boolean);
     cards.hidden = !renderedCards.length;
@@ -376,7 +378,7 @@
     if (empty) {
       const savedEmpty = state.view === 'saved' && state.saved.size === 0 && state.topic === '全部';
       $('#empty-title').textContent = savedEmpty ? '还没有收藏内容' : '没有找到相关内容';
-      $('#empty-text').textContent = savedEmpty ? '遇到喜欢的内容，点一下右上角的心形就能收藏。' : '这个栏目暂时没有内容。';
+      $('#empty-text').textContent = savedEmpty ? '遇到喜欢的内容，点一下心形就能收藏。' : '这个栏目暂时没有内容。';
     }
   }
   function resetAndDiscover() {

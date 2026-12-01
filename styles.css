@@ -369,3 +369,26 @@ body, .site-header, .search-box, .end-note { background: #fff; color: #000; }
   .results-count { margin: 0; font-size: 11px; }
   .cards { padding-top: 18px; }
 }
+
+/* Post-like waterfall: let the words, media and save action breathe independently. */
+.cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.cards-column { gap: 28px; }
+.card { min-width: 0; }
+.card-copy { padding: 0 2px 12px; }
+.card-copy h3 { font-size: 16px; line-height: 1.5; font-weight: 650; }
+.card-copy .description { margin-top: 6px; }
+.card-visual { border: .5px solid #f5f5f5; }
+.card-actions { display: flex; align-items: center; justify-content: flex-end; min-height: 48px; border-bottom: .5px solid #f5f5f5; }
+.card-actions .save-button { position: static; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: #262626; }
+.card-actions .save-button:hover { background: #f5f5f5; transform: none; }
+.card-actions .save-button svg { width: 22px; height: 22px; }
+@media (max-width: 1599px) { .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 1100px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 759px) {
+  .cards { gap: 14px; }
+  .cards-column { gap: 22px; }
+  .card-copy { padding: 0 2px 10px; }
+  .card-copy h3 { font-size: 15px; }
+  .card-actions { min-height: 44px; }
+}
+@media (max-width: 359px) { .cards { grid-template-columns: 1fr; } }
