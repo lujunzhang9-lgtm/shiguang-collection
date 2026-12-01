@@ -2,14 +2,6 @@
   'use strict';
   const STORAGE_KEY = 'shiguang-favorites-v1';
   const iconHeart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 5.9a5 5 0 0 0-7.1 0L12 7.5l-1.7-1.6a5 5 0 0 0-7.1 7.1L12 21l8.8-8a5 5 0 0 0 0-7.1Z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/></svg>';
-  const coverLabels = {
-    hierarchy: ['A NOTE ON DESIGN', 'VISUAL\nHIERARCHY'],
-    print: ['A FILM BY NOWNESS', 'PARALLEL\nPRINT'],
-    systems: ['DESIGN, TOGETHER', 'A DESIGN\nSYSTEM'],
-    peggy: ['A FILM BY NOWNESS', 'PRIVATE\nVIEW'],
-    stories: ['THOUGHTS ON UX', 'STORIES\nTHAT STAY'],
-    coco: ['A FILM BY NOWNESS', 'IN A\nMOMENT']
-  };
   const state = { items: [], issues: [], issuesError: false, issueId: null, topic: '全部', view: 'discover', saved: readSaved() };
   const $ = selector => document.querySelector(selector);
   const cards = $('#cards');
@@ -52,61 +44,213 @@
     if (label) a.setAttribute('aria-label', label);
     return a;
   }
+  const iconExternal = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6M19 5l-9 9M18 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const iconClose = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+  function makeSaveButton(item, className = 'save-button') {
+    const button = el('button', `${className}${state.saved.has(item.id) ? ' is-saved' : ''}`);
+    button.type = 'button';
+    const update = () => {
+      const saved = state.saved.has(item.id);
+      button.classList.toggle('is-saved', saved);
+      button.setAttribute('aria-label', `${saved ? '取消收藏' : '收藏'}：${item.title}`);
+      button.setAttribute('aria-pressed', String(saved));
+    };
+    button.innerHTML = iconHeart;
+    update();
+    button.addEventListener('click', () => { toggleSaved(item); update(); });
+    return button;
+  }
+
+  function openImageViewer(item, imageUrl, originalUrl, trigger) {
+    const dialog = el('dialog', 'image-viewer');
+    dialog.setAttribute('aria-label', `查看图片：${item.title}`);
+    const close = el('button', 'viewer-close');
+    close.type = 'button';
+    close.setAttribute('aria-label', '关闭图片');
+    close.innerHTML = iconClose;
+    close.addEventListener('click', () => dialog.close());
+    const stage = el('div', 'viewer-stage');
+    const image = el('img', 'viewer-image');
+    image.src = imageUrl;
+    image.alt = item.imageAlt || item.title;
+    stage.appendChild(image);
+    stage.addEventListener('click', event => { if (event.target === stage) dialog.close(); });
+    const actions = el('div', 'viewer-actions');
+    const original = externalLink(originalUrl, 'viewer-source', `打开原链接：${item.title}`);
+    original.innerHTML = iconExternal;
+    actions.append(makeSaveButton(item, 'viewer-save'), original);
+    dialog.append(close, stage, actions);
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      const target = trigger.isConnected ? trigger : [...document.querySelectorAll('button.media-trigger, button.weekly-image-trigger')]
+        .find(button => button.getClientRects().length && button.getAttribute('aria-label') === trigger.getAttribute('aria-label'));
+      target?.focus();
+    });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    close.focus();
+  }
+
+  // These older entries were classified as “其他”, but their source posts contain video.
+  const knownVideoPosts = new Set([
+    'x.com/Crypto_146827/status/2122901607709127043',
+    'www.xiaohongshu.com/explore/6ae48501000000001802d983'
+  ]);
+  function isVideoItem(item, originalUrl) {
+    if (item.category === '视频' || validExternalUrl(item.videoUrl)) return true;
+    const url = new URL(originalUrl);
+    return knownVideoPosts.has(`${url.hostname.toLowerCase()}${url.pathname.replace(/\/$/, '')}`);
+  }
+  let twitterWidgetsPromise;
+  let activePlayerStop = null;
+  function stopActivePlayer() {
+    const stop = activePlayerStop;
+    activePlayerStop = null;
+    if (stop) stop();
+  }
+  function videoProvider(item, originalUrl) {
+    const direct = validExternalUrl(item.videoUrl);
+    if (direct && direct.startsWith('https://')) return { type: 'direct', url: direct };
+    const url = new URL(originalUrl);
+    const host = url.hostname.toLowerCase();
+    if (['x.com', 'www.x.com', 'twitter.com', 'www.twitter.com', 'mobile.twitter.com'].includes(host)) {
+      const match = url.pathname.match(/\/status\/(\d+)(?:\/|$)/);
+      if (match) return { type: 'x', id: match[1] };
+    }
+    if (['bilibili.com', 'www.bilibili.com', 'm.bilibili.com'].includes(host)) {
+      const match = url.pathname.match(/\/video\/(BV[a-zA-Z0-9]+)/i);
+      if (match) return { type: 'bilibili', id: match[1] };
+    }
+    return null;
+  }
+  function loadTwitterWidgets() {
+    if (window.twttr?.widgets?.createVideo) return Promise.resolve(window.twttr);
+    if (!twitterWidgetsPromise) {
+      twitterWidgetsPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        const timer = setTimeout(() => reject(new Error('播放器加载超时')), 12000);
+        script.async = true;
+        script.src = 'https://platform.twitter.com/widgets.js';
+        script.onload = () => {
+          if (!window.twttr?.ready) { clearTimeout(timer); reject(new Error('播放器不可用')); return; }
+          window.twttr.ready(() => { clearTimeout(timer); resolve(window.twttr); });
+        };
+        script.onerror = () => { clearTimeout(timer); reject(new Error('播放器不可用')); };
+        document.head.appendChild(script);
+      }).catch(error => { twitterWidgetsPromise = null; throw error; });
+    }
+    return twitterWidgetsPromise;
+  }
+  function openTwitterVideo(item, originalUrl, provider, trigger) {
+    const dialog = el('dialog', 'image-viewer external-video-viewer');
+    dialog.setAttribute('aria-label', `播放视频：${item.title}`);
+    const close = el('button', 'viewer-close');
+    close.type = 'button';
+    close.setAttribute('aria-label', '关闭视频');
+    close.innerHTML = iconClose;
+    close.addEventListener('click', () => dialog.close());
+    const content = el('div', 'external-video-content');
+    const status = el('p', 'external-video-status', '正在加载原站播放器…');
+    status.setAttribute('role', 'status');
+    const mount = el('div', 'external-video-mount');
+    content.append(status, mount);
+    dialog.append(close, content);
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => { dialog.remove(); if (trigger.isConnected) trigger.focus(); });
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    close.focus();
+    loadTwitterWidgets().then(twitter => twitter.widgets.createVideo(provider.id, mount, { width: 550, dnt: true }))
+      .then(widget => { if (!widget) throw new Error('该视频暂不支持嵌入'); status.hidden = true; })
+      .catch(() => {
+        status.textContent = '暂时无法在页面内加载此视频。';
+        const link = externalLink(originalUrl, 'external-video-fallback');
+        link.textContent = '在原网站观看';
+        status.append(' ', link);
+      });
+  }
+  function mountVideoPlayer(item, originalUrl, provider, visual, trigger, imageUrl) {
+    stopActivePlayer();
+    if (provider.type === 'x') { openTwitterVideo(item, originalUrl, provider, trigger); return; }
+    visual.classList.add('is-playing');
+    if (!visual.style.aspectRatio) visual.style.aspectRatio = item.imageWidth && item.imageHeight ? `${item.imageWidth} / ${item.imageHeight}` : '16 / 9';
+    if (provider.type === 'bilibili') {
+      const frame = document.createElement('iframe');
+      frame.className = 'embedded-player';
+      frame.title = `播放视频：${item.title}`;
+      frame.src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(provider.id)}&autoplay=1&muted=1`;
+      frame.allow = 'autoplay; fullscreen; picture-in-picture';
+      frame.allowFullscreen = true;
+      visual.replaceChildren(frame);
+      let observer;
+      const stop = () => {
+        observer?.disconnect();
+        if (visual.isConnected && visual.contains(frame)) {
+          visual.classList.remove('is-playing');
+          visual.replaceChildren(trigger);
+        }
+      };
+      activePlayerStop = stop;
+      if ('IntersectionObserver' in window) {
+        let wasVisible = false;
+        observer = new IntersectionObserver(entries => entries.forEach(entry => {
+          if (entry.isIntersecting) wasVisible = true;
+          else if (wasVisible && activePlayerStop === stop) stopActivePlayer();
+        }), { threshold: 0.1 });
+        observer.observe(visual);
+      }
+      return;
+    }
+    const video = document.createElement('video');
+    video.className = 'embedded-player';
+    video.controls = true;
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.src = provider.url;
+    if (imageUrl) video.poster = imageUrl;
+    video.setAttribute('aria-label', `播放视频：${item.title}`);
+    let observer;
+    const stop = () => {
+      observer?.disconnect();
+      video.pause();
+      if (visual.isConnected && visual.contains(video)) {
+        visual.classList.remove('is-playing');
+        visual.replaceChildren(trigger);
+      }
+    };
+    activePlayerStop = stop;
+    video.addEventListener('error', () => {
+      if (activePlayerStop !== stop) return;
+      stopActivePlayer();
+      notice('视频无法在页面内播放，可以点击原网站图标观看。');
+    }, { once: true });
+    visual.replaceChildren(video);
+    video.play().catch(() => {});
+    if ('IntersectionObserver' in window) {
+      let pausedByScroll = false;
+      observer = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (!entry.isIntersecting && !video.paused) { pausedByScroll = true; video.pause(); }
+        else if (entry.isIntersecting && pausedByScroll) { pausedByScroll = false; video.play().catch(() => {}); }
+      }), { threshold: 0.15 });
+      observer.observe(video);
+    }
+  }
   function makeCard(item) {
     const url = validExternalUrl(item.url);
     if (!url) return null;
     const card = el('article', 'card');
-    const visual = el('div', 'card-visual');
-    const imageUrl = validImageUrl(item.image);
-    const candidateVideoUrl = item.category === '视频' ? validExternalUrl(item.videoUrl) : null;
-    const videoUrl = candidateVideoUrl && candidateVideoUrl.startsWith('https://') ? candidateVideoUrl : null;
-    const link = videoUrl ? el('div', 'card-cover video-cover') : externalLink(url, 'card-cover', `打开原链接：${item.title}`);
-    if (videoUrl) {
-      const video = document.createElement('video');
-      video.controls = true;
-      video.playsInline = true;
-      video.preload = 'none';
-      video.src = videoUrl;
-      if (imageUrl) video.poster = imageUrl;
-      video.setAttribute('aria-label', `播放视频：${item.title}`);
-      video.addEventListener('error', () => {
-        const fallback = externalLink(url, 'video-fallback', `视频无法播放，打开原链接：${item.title}`);
-        fallback.textContent = '视频暂时无法播放，查看原链接';
-        link.replaceChildren(fallback);
-      });
-      link.appendChild(video);
-    } else if (imageUrl) {
-      const img = document.createElement('img');
-      img.src = imageUrl;
-      img.alt = item.imageAlt || '';
-      img.loading = 'lazy';
-      if (Number.isInteger(item.imageWidth) && item.imageWidth > 0 && Number.isInteger(item.imageHeight) && item.imageHeight > 0) {
-        img.width = item.imageWidth;
-        img.height = item.imageHeight;
-      }
-      img.addEventListener('error', () => { img.remove(); });
-      link.appendChild(img);
-    } else {
-      visual.classList.add('is-graphic');
-      const kind = Object.hasOwn(coverLabels, item.cover) ? item.cover : 'stories';
-      const [top, title] = coverLabels[kind];
-      const graphic = el('div', `graphic-cover ${kind}`);
-      graphic.setAttribute('aria-hidden', 'true');
-      graphic.append(el('span', 'graphic-label', top), el('span', 'graphic-decoration'), el('span', 'graphic-title', title));
-      link.appendChild(graphic);
-    }
-    if (item.category === '视频' && !videoUrl) {
-      const play = el('span', 'play-icon');
-      play.setAttribute('aria-hidden', 'true');
-      link.appendChild(play);
-    }
-    const save = el('button', `save-button${state.saved.has(item.id) ? ' is-saved' : ''}`);
-    save.type = 'button';
-    save.setAttribute('aria-label', `${state.saved.has(item.id) ? '取消收藏' : '收藏'}：${item.title}`);
-    save.setAttribute('aria-pressed', String(state.saved.has(item.id)));
-    save.innerHTML = iconHeart;
-    save.addEventListener('click', () => toggleSaved(item));
-    visual.appendChild(link);
+    const author = typeof item.author === 'string' && item.author.trim() ? item.author.trim() : '';
+    const origin = typeof item.source === 'string' && item.source.trim() ? item.source.trim() : new URL(url).hostname.replace(/^www\./, '');
+    const displayName = author || origin || '拾光集';
+    const avatar = el('div', 'post-avatar', Array.from(displayName)[0]?.toUpperCase() || '拾');
+    avatar.setAttribute('aria-hidden', 'true');
+    const body = el('div', 'post-body');
+    const heading = el('div', 'post-heading');
+    heading.appendChild(el('span', 'post-author', displayName));
+    if (author && origin && author !== origin) heading.appendChild(el('span', 'post-source', origin));
+
     const copy = el('div', 'card-copy');
     const title = el('h3');
     const titleLink = externalLink(url, '', `打开原链接：${item.title}`);
@@ -114,9 +258,66 @@
     title.appendChild(titleLink);
     copy.appendChild(title);
     if (typeof item.description === 'string' && item.description.trim()) copy.appendChild(el('p', 'description', item.description));
+
+    const visual = el('div', 'card-visual');
+    const imageUrl = validImageUrl(item.image);
+    const isVideo = isVideoItem(item, url);
+    const provider = isVideo ? videoProvider(item, url) : null;
+    const canShowImage = Boolean(imageUrl);
+    let media;
+    if (isVideo && provider) {
+      media = el('button', 'card-cover media-trigger');
+      media.type = 'button';
+      media.setAttribute('aria-label', `在页面内播放视频：${item.title}`);
+      media.addEventListener('click', () => mountVideoPlayer(item, url, provider, visual, media, imageUrl));
+    } else if (isVideo || !canShowImage) {
+      media = externalLink(url, 'card-cover media-link', `${isVideo ? '在原网站观看视频' : '打开原链接'}：${item.title}`);
+    } else {
+      media = el('button', 'card-cover media-trigger');
+      media.type = 'button';
+      media.setAttribute('aria-label', `放大图片：${item.title}`);
+      media.addEventListener('click', () => openImageViewer(item, imageUrl, url, media));
+    }
+    if (canShowImage) {
+      const image = el('img', 'post-image');
+      image.src = imageUrl;
+      image.alt = item.imageAlt || '';
+      image.loading = 'lazy';
+      if (Number.isInteger(item.imageWidth) && item.imageWidth > 0 && Number.isInteger(item.imageHeight) && item.imageHeight > 0) {
+        image.width = item.imageWidth;
+        image.height = item.imageHeight;
+        visual.classList.add('has-dimensions');
+        visual.style.width = `min(100%, ${Math.round(510 * item.imageWidth / item.imageHeight)}px)`;
+        visual.style.aspectRatio = `${item.imageWidth} / ${item.imageHeight}`;
+      }
+      image.addEventListener('error', () => {
+        if (!visual.contains(media)) return;
+        if (!isVideo) { visual.hidden = true; return; }
+        image.remove();
+        visual.classList.remove('has-dimensions');
+        visual.classList.add('no-poster');
+        visual.style.width = '100%';
+        visual.style.aspectRatio = '16 / 9';
+      });
+      media.appendChild(image);
+    } else if (isVideo) {
+      visual.classList.add('no-poster');
+      visual.style.width = '100%';
+      visual.style.aspectRatio = '16 / 9';
+    } else visual.hidden = true;
+    if (isVideo) {
+      const play = el('span', 'play-icon');
+      play.setAttribute('aria-hidden', 'true');
+      media.appendChild(play);
+    }
+    visual.appendChild(media);
+
     const actions = el('div', 'card-actions');
-    actions.appendChild(save);
-    card.append(copy, visual, actions);
+    const original = externalLink(url, 'post-source-link', `打开原链接：${item.title}`);
+    original.innerHTML = iconExternal;
+    actions.append(makeSaveButton(item), original);
+    body.append(heading, copy, visual, actions);
+    card.append(avatar, body);
     return card;
   }
   function issueItemIds(issue) {
@@ -134,25 +335,28 @@
   }
   function makeWeeklyMedia(item) {
     const imageUrl = validImageUrl(item.image);
-    const candidate = item.category === '视频' ? validExternalUrl(item.videoUrl) : null;
-    const videoUrl = candidate && candidate.startsWith('https://') ? candidate : null;
-    if (!imageUrl && !videoUrl) return null;
+    const originalUrl = validExternalUrl(item.url);
+    if (!originalUrl) return null;
     const figure = el('figure', 'weekly-media');
-    if (videoUrl) {
-      const video = document.createElement('video');
-      video.controls = true;
-      video.playsInline = true;
-      video.preload = 'none';
-      video.src = videoUrl;
-      if (imageUrl) video.poster = imageUrl;
-      video.setAttribute('aria-label', `播放视频：${item.title}`);
-      video.addEventListener('error', () => {
-        const fallback = externalLink(validExternalUrl(item.url), 'weekly-video-error');
-        fallback.textContent = '视频暂时无法播放，查看原链接';
-        video.replaceWith(fallback);
-      });
-      figure.appendChild(video);
+    const isVideo = isVideoItem(item, originalUrl);
+    if (!imageUrl && !isVideo) return null;
+    const provider = isVideo ? videoProvider(item, originalUrl) : null;
+    const frame = el('div', 'weekly-media-frame');
+    let media;
+    if (isVideo && provider) {
+      media = el('button', 'weekly-image-trigger');
+      media.type = 'button';
+      media.setAttribute('aria-label', `在页面内播放视频：${item.title}`);
+      media.addEventListener('click', () => mountVideoPlayer(item, originalUrl, provider, frame, media, imageUrl));
+    } else if (isVideo) {
+      media = externalLink(originalUrl, 'weekly-media-link', `在原网站观看视频：${item.title}`);
     } else {
+      media = el('button', 'weekly-image-trigger');
+      media.type = 'button';
+      media.setAttribute('aria-label', `放大图片：${item.title}`);
+      media.addEventListener('click', () => openImageViewer(item, imageUrl, originalUrl, media));
+    }
+    if (imageUrl) {
       const image = document.createElement('img');
       image.src = imageUrl;
       image.alt = item.imageAlt || '';
@@ -161,9 +365,21 @@
         image.width = item.imageWidth;
         image.height = item.imageHeight;
       }
-      image.addEventListener('error', () => { figure.hidden = true; });
-      figure.appendChild(image);
+      image.addEventListener('error', () => {
+        if (!frame.contains(media)) return;
+        if (!isVideo) { figure.hidden = true; return; }
+        image.remove();
+        frame.classList.add('no-poster');
+      });
+      media.appendChild(image);
+    } else frame.classList.add('no-poster');
+    if (isVideo) {
+      const play = el('span', 'play-icon');
+      play.setAttribute('aria-hidden', 'true');
+      media.appendChild(play);
     }
+    frame.appendChild(media);
+    figure.appendChild(frame);
     const imagePage = validExternalUrl(item.imagePage);
     if (imagePage) {
       const caption = el('figcaption');
@@ -323,6 +539,7 @@
     notice(wasSaved ? '已从收藏中移除' : '已收藏到这个浏览器');
   }
   function render() {
+    stopActivePlayer();
     const inWeekly = state.view === 'weekly';
     $('#weekly').hidden = !inWeekly;
     $('#explore').hidden = inWeekly;
@@ -349,28 +566,9 @@
       const inView = state.view !== 'saved' || state.saved.has(item.id);
       return inView && (state.topic === '全部' || itemTopics(item).includes(state.topic));
     });
-    const columnCount = window.matchMedia('(max-width: 359px)').matches ? 1 : window.matchMedia('(max-width: 1100px)').matches ? 2 : window.matchMedia('(max-width: 1599px)').matches ? 3 : 4;
-    const columns = filtered.length ? Array.from({ length: columnCount }, () => el('div', 'cards-column')) : [];
     const renderedCards = filtered.map(makeCard).filter(Boolean);
+    cards.replaceChildren(...renderedCards);
     cards.hidden = !renderedCards.length;
-    cards.replaceChildren(...columns);
-    const arrange = () => {
-      if (!columns.length || !cards.contains(columns[0])) return;
-      columns.forEach(column => column.replaceChildren());
-      renderedCards.forEach(card => {
-        const shortest = columns.reduce((best, column) => column.getBoundingClientRect().height < best.getBoundingClientRect().height ? column : best);
-        shortest.appendChild(card);
-      });
-    };
-    arrange();
-    let pendingLayout = 0;
-    const scheduleLayout = () => {
-      if (pendingLayout) return;
-      pendingLayout = requestAnimationFrame(() => { pendingLayout = 0; arrange(); });
-    };
-    renderedCards.forEach(card => card.querySelectorAll('img:not([width]), img:not([height])').forEach(image => {
-      if (!image.complete) { image.addEventListener('load', scheduleLayout, { once: true }); image.addEventListener('error', scheduleLayout, { once: true }); }
-    }));
     $('#results-count').textContent = `共 ${filtered.length} 条内容`;
     const empty = filtered.length === 0;
     $('#empty-state').hidden = !empty;
@@ -399,7 +597,6 @@
   });
   $('#empty-button').addEventListener('click', resetAndDiscover);
   window.addEventListener('storage', event => { if (event.key === STORAGE_KEY) { state.saved = readSaved(); render(); } });
-  ['(max-width: 359px)', '(max-width: 759px)', '(max-width: 1100px)', '(max-width: 1599px)'].forEach(query => window.matchMedia(query).addEventListener('change', render));
   const requestedWeekly = location.hash === '#weekly' || location.hash.startsWith('#weekly/');
   if (requestedWeekly) {
     state.view = 'weekly';
