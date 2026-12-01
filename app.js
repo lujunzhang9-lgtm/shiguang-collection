@@ -413,7 +413,20 @@
     state.view = 'weekly';
     try { state.issueId = decodeURIComponent(location.hash.slice('#weekly/'.length)) || null; } catch { state.issueId = null; }
   }
-  const weeklyData = fetch('weekly-data.json', { cache: 'no-store' })
+  async function loadWeeklyData() {
+    if (new URLSearchParams(location.search).get('preview') === 'local') return fetch('weekly-data.json', { cache: 'no-store' });
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try {
+      const response = await fetch('https://shiguang-publisher-202612.jjboyboy.chatgpt.site/weekly-data.json', { cache: 'no-store', signal: controller.signal });
+      if (!response.ok) throw new Error('云端周刊暂不可用');
+      return response;
+    } catch {
+      $('#cloud-notice').hidden = false;
+      return fetch('weekly-data.json', { cache: 'no-store' });
+    } finally { clearTimeout(timer); }
+  }
+  const weeklyData = loadWeeklyData()
     .then(response => { if (!response.ok) throw new Error('无法加载周刊'); return response.json(); })
     .then(data => {
       if (new URLSearchParams(location.search).get('preview') === 'local') {
