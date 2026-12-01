@@ -257,6 +257,17 @@ body, .site-header, .search-box, .end-note { background: #fff; color: #000; }
 .issue-origin { font-weight: 500; }
 .issue-save { border-color: #e1e1e5; border-radius: 5px; }
 .weekly-media { margin-top: 20px; }
+
+/* Let the next card fill the space below a shorter image or description. */
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 23px; }
+.cards-column { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+.cards > .loading { grid-column: 1 / -1; }
+.card-copy h3 { margin-top: 0; }
+.issue-item-title a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.card-copy .description { min-height: 0; }
+.card-copy .card-bottom { justify-content: flex-start; border: 0; margin-top: 10px; padding-top: 0; }
+@media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; } .cards-column { gap: 28px; } }
+@media (max-width: 430px) { .cards { grid-template-columns: 1fr; } }
 .weekly-media img { height: auto; max-height: none; border-radius: 12px; background: none; }
 .weekly-media video { border-radius: 12px; }
 @media (max-width: 1050px) {
