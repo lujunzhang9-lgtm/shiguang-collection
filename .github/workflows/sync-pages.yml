@@ -1,0 +1,42 @@
+name: 同步拾光集展示网站
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27,57 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sync-pages.yml'
+      - 'build-mirror.mjs'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 下载并检查公开内容
+        id: mirror
+        run: node build-mirror.mjs
+      - name: 打包展示网站
+        if: steps.mirror.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+          retention-days: 1
+      - name: 发布展示网站
+        if: steps.mirror.outputs.changed == 'true'
+        id: deploy
+        uses: actions/deploy-pages@v4
