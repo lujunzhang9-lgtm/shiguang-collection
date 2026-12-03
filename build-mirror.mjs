@@ -103,7 +103,9 @@ for (const [name, body] of [...files.entries()].sort(([a], [b]) => a.localeCompa
 const digest = checksum.digest('hex');
 let previous = null;
 try {
-  const response = await get(new URL('mirror-status.json', pages), { optional: true });
+  const statusUrl = new URL('mirror-status.json', pages);
+  statusUrl.searchParams.set('check', String(Date.now()));
+  const response = await get(statusUrl, { optional: true });
   if (response) previous = await response.json();
 } catch {
   // If the existing mirror cannot be checked, publish the verified copy.
