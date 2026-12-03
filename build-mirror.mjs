@@ -50,6 +50,13 @@ function localImage(raw) {
 
 const staticNames = ['index.html', 'app.js', 'styles.css', 'content.json', 'gallery-gesture.js', 'draft-images.js', 'favicon.svg'];
 await Promise.all(staticNames.map(async name => files.set(name, await readSource(name))));
+// The source host can add a per-request Cloudflare challenge to HTML. It is
+// specific to that host and changes on every request, so it must not be copied.
+const html = files.get('index.html').toString('utf8').replace(
+  /<script\b[^>]*>[\s\S]*?<\/script>/gi,
+  script => script.includes('window.__CF$cv$params=') ? '' : script,
+);
+files.set('index.html', Buffer.from(html));
 const css = files.get('styles.css').toString('utf8')
   .replace(/^@import\s+url\(['"]https:\/\/fonts\.googleapis\.com[^\n]*\n/gm, '');
 files.set('styles.css', Buffer.from(css));
