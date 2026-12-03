@@ -3,7 +3,7 @@ name: 同步拾光集展示网站
 on:
   workflow_dispatch:
   schedule:
-    - cron: '27,57 * * * *'
+    - cron: '14,44 * * * *'
   push:
     branches: [main]
     paths:
